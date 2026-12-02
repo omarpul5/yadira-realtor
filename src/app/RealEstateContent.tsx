@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X, MessageCircle, MapPin, Phone, Mail, Star, Home as HomeIcon, CheckCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { projects } from "./data/projects";
 
-  // Ícono SVG nativo para Instagram (Evita errores de lucide-react)
+ 
+// Ícono SVG nativo para Instagram (Evita errores de lucide-react)
 const InstagramIcon = ({ className = "w-6 h-6" }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
@@ -15,18 +16,72 @@ const InstagramIcon = ({ className = "w-6 h-6" }) => (
   </svg>
 );
 
+
+
 export default function Home() {
   // --- ESTADOS DEL COMPONENTE ---
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [search, setSearch] = useState("");
-  const [priceFilter, setPriceFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [properties, setProperties] = useState<any[]>([]);
+  const [showAllProjects, setShowAllProjects] = useState(false);
   
-  // Estado de carga para la base de datos
-  const [loading, setLoading] = useState(true); 
+ 
+const filteredProjectLocations = search.trim()
+  ? projects.filter((project) => {
+      const searchText = search
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      const searchableText = `${project.name} ${project.location}`
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      return searchableText.includes(searchText);
+    })
+  : [];
+
+
+      
+const matchesProjectSearch = (
+  name: string,
+  location: string,
+  propertyTypes: string[] = []
+) => {
+
+  // Al pulsar VER MÁS PROYECTOS, mostrar todos sin aplicar filtros.
+  if (showAllProjects) return true;
+
+  const normalizeText = (text: string) =>
+    text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  // Filtro por nombre o ubicación
+  if (appliedSearch) {
+    const searchText = normalizeText(appliedSearch);
+    const projectText = normalizeText(`${name} ${location}`);
+
+    if (!projectText.includes(searchText)) return false;
+  }
+
+  // Filtro por tipo de inmueble
+  if (typeFilter !== "All") {
+    const matchesType = propertyTypes.some(
+      (type) => normalizeText(type) === normalizeText(typeFilter)
+    );
+
+    if (!matchesType) return false;
+  }
+
+  return true;
+};
+
   
   // Estados del formulario de contacto
   const [name, setName] = useState("");
@@ -35,39 +90,7 @@ export default function Home() {
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false); // Estado para el botón de enviar
   const [isMounted, setIsMounted] = useState(false);
-
-  // Fetch Properties desde Supabase
-  useEffect(() => {
-    const fetchProperties = async () => {
-      setLoading(true); // Encendemos el estado de carga
-      const { data, error } = await supabase.from("properties").select("*");
-      if (error) {
-        console.error("Error fetching properties:", error);
-      } else {
-        setProperties(data || []);
-      }
-      setLoading(false); // Apagamos el estado de carga al terminar
-    };
-    fetchProperties();
-  }, []);
   
-
-// --- PRUEBA DE CONEXIÓN A SUPABASE ---
-useEffect(() => {
-  const testConnection = async () => {
-    try {
-      const { data, error } = await supabase.from("properties").select("count");
-      if (error) {
-        console.error("❌ ERROR DE CONEXIÓN:", error.message);
-      } else {
-        console.log("✅ CONEXIÓN EXITOSA. Propiedades encontradas:", data);
-      }
-    } catch (err) {
-      console.error("❌ ERROR CRÍTICO AL CONECTAR:", err);
-    }
-  };
-  testConnection();
-}, []);
 
   // Manejo del Scroll
   useEffect(() => {
@@ -115,8 +138,8 @@ useEffect(() => {
       />
 
       {/* HERO SECTION - Imagen de Miami optimizada */}
-<section id="home" className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 pt-32 md:px-6 md:pt-40">
-  <div className="absolute inset-0">
+<section id="home" className="relative flex min-h-screen items-center justify-center overflow-visible px-4 pt-32 md:px-6 md:pt-40">
+<div className="absolute inset-0">
     <img
       src="https://images.unsplash.com/photo-1514214246283-d427a95c5d2f?q=80&w=2070&auto=format&fit=crop"
       alt="Skyline de Miami y Bahía de Biscayne"
@@ -224,49 +247,79 @@ useEffect(() => {
             </p>
 
             {/* SEARCH BOX */}
-            <div className="rounded-2xl bg-white p-4 shadow-xl md:p-4 mx-auto max-w-4xl border border-gray-100">
-              <div className="grid gap-3 md:grid-cols-4">
-                <input
-                  type="text"
-                  placeholder="Ciudad o Zona..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="rounded-xl bg-gray-50 px-4 py-3 text-sm border border-transparent outline-none transition focus:border-[#0284C7] focus:bg-white"
-                />
+            <div className="mx-auto w-full max-w-5xl rounded-2xl border border-gray-100 bg-white p-4 shadow-2xl md:p-5">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.35fr_1fr_0.75fr] md:gap-4">
 
+                {/* CAMPO DE BÚSQUEDA */}
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Ciudad, zona o proyecto..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    autoComplete="off"
+                    className="h-14 w-full rounded-xl border border-gray-200 bg-gray-50 px-5 text-base text-gray-700 outline-none transition-all placeholder:text-gray-400 hover:border-gray-300 focus:border-[#0284C7] focus:bg-white focus:ring-2 focus:ring-[#0284C7]/10"
+                  />
+
+                  {search.trim() !== "" && (
+                    <div className="absolute left-0 top-full z-50 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-gray-100 bg-white py-2 text-left shadow-xl">
+                      {filteredProjectLocations.length > 0 ? (
+                        filteredProjectLocations.map((project) => (
+                          <Link
+                            key={project.href}
+                            href={project.href}
+                            onClick={() => setSearch("")}
+                            className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-sky-50"
+                          >
+                            <span className="text-sm font-bold text-[#1E293B]">
+                              {project.name}
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              {project.location}
+                            </span>
+                          </Link>
+                        ))
+                      ) : (
+                        <p className="px-4 py-4 text-sm text-gray-500">
+                          No encontramos proyectos para esta ubicación.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* TIPO DE PROPIEDAD */}
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="rounded-xl bg-gray-50 px-4 py-3 text-sm border border-transparent outline-none focus:border-[#0284C7] focus:bg-white text-gray-700"
+                  className="h-14 w-full cursor-pointer rounded-xl border border-gray-200 bg-gray-50 px-5 text-base text-gray-700 outline-none transition-all hover:border-gray-300 focus:border-[#0284C7] focus:bg-white focus:ring-2 focus:ring-[#0284C7]/10"
                 >
                   <option value="All">Tipo de Propiedad</option>
-                  <option value="Casa">Casa</option>
+                  <option value="Estudio">Estudio</option>
                   <option value="Apartamento">Apartamento</option>
-                  <option value="Condominio">Condominio</option>
                 </select>
 
-                <select
-                  value={priceFilter}
-                  onChange={(e) => setPriceFilter(e.target.value)}
-                  className="rounded-xl bg-gray-50 px-4 py-3 text-sm border border-transparent outline-none focus:border-[#0284C7] focus:bg-white text-gray-700"
+                {/* BOTÓN BUSCAR */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedSearch(search.trim());
+                    document.getElementById("projects")?.scrollIntoView({
+                      behavior: "smooth",
+                    });
+                  }}
+                  className="flex h-14 w-full items-center justify-center rounded-xl bg-[#0284C7] px-6 text-base font-bold tracking-wide text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0369A1] hover:shadow-lg"
                 >
-                  <option value="All">Cualquier Presupuesto</option>
-                  <option value="0-300000">Hasta $300,000</option>
-                  <option value="300000-500000">$300,000 - $500,000</option>
-                  <option value="500000-1000000">$500,000 - $1,000,000</option>
-                  <option value="1000000-999999999">Más de $1,000,000</option>
-                </select>
-
-                <Link href="#properties" className="flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#0369A1]">
                   BUSCAR
-                </Link>
+                </button>
+
               </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-         
+          
 
 
 
@@ -293,7 +346,270 @@ useEffect(() => {
 
     <div className="mx-auto grid max-w-md gap-7 md:max-w-none md:grid-cols-2 md:gap-8 lg:grid-cols-3">
 
+
+      {/* FRIDA KAHLO WYNWOOD RESIDENCES */}
+      {(matchesProjectSearch("Frida Kahlo Wynwood Residences", "Wynwood Miami", projects.find((project) => project.href === "/proyectos/frida-kahlo")?.propertyTypes)) && (
+      <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
+        <Link href="/proyectos/frida-kahlo" className="block">
+          <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
+            <img
+              src="/proyectos/frida-kahlo/fachada.webp"
+              alt="Frida Kahlo Wynwood Residences, Miami"
+              className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
+              loading="lazy"
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
+
+            <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
+              WYNWOOD · MIAMI
+            </span>
+
+            {/* IDENTIDAD DEL PROYECTO Y FIRMA */}
+            <div className="absolute inset-0 flex items-center justify-center px-8 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
+              <div className="text-center">
+                <p className="text-4xl font-light tracking-[0.12em] text-white drop-shadow-lg md:text-5xl">
+                  FRIDA KAHLO
+                </p>
+                <p className="mt-2 text-xs font-medium tracking-[0.3em] text-white drop-shadow-lg md:text-sm">
+                  WYNWOOD RESIDENCES
+                </p>
+              </div>
+
+              <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
+                <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm">
+                  YADIRA PORTUONDO
+                </p>
+                <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px]">
+                  REALTOR® | SOUTH FLORIDA
+                </p>
+              </div>
+            </div>
+
+            {/* INFORMACIÓN: SOLO ESCRITORIO */}
+            <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+              <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
+                PROYECTO DESTACADO
+              </p>
+
+              <h3 className="mb-5 text-3xl font-bold text-white">
+                Frida Kahlo Wynwood Residences
+              </h3>
+
+              <p className="mb-8 text-base leading-relaxed text-gray-200">
+                Un concepto residencial en el vibrante distrito de Wynwood,
+                que combina diseño, arte, estilo de vida urbano y espacios
+                pensados para disfrutar Miami.
+              </p>
+
+              <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
+                CONOCER PROYECTO
+              </span>
+            </div>
+          </div>
+
+          {/* INFORMACIÓN: SOLO CELULAR */}
+          <div className="bg-white p-6 md:hidden">
+            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
+              PROYECTO DESTACADO
+            </p>
+
+            <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
+              Frida Kahlo Wynwood Residences
+            </h3>
+
+            <p className="mb-5 text-base leading-relaxed text-gray-600">
+              Un concepto residencial en el vibrante distrito de Wynwood,
+              que combina diseño, arte, estilo de vida urbano y espacios
+              pensados para disfrutar Miami.
+            </p>
+
+            <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
+              CONOCER PROYECTO
+            </span>
+          </div>
+        </Link>
+      </article>
+      )}
+
+
+      {/* ARIA RESERVE MIAMI */}
+      {(matchesProjectSearch("Aria Reserve Miami", "Edgewater Miami", projects.find((project) => project.href === "/proyectos/aria-reserve")?.propertyTypes)) && (
+      <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
+        <Link href="/proyectos/aria-reserve" className="block">
+          <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
+            <img
+              src="/proyectos/aria-reserve/fachada.jpg"
+              alt="Aria Reserve Miami, Edgewater"
+              className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
+              loading="lazy"
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
+
+            <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
+              EDGEWATER · MIAMI
+            </span>
+
+            {/* IDENTIDAD DEL PROYECTO Y FIRMA */}
+            <div className="absolute inset-0 flex items-center justify-center px-8 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
+              <div className="text-center">
+                <p className="text-5xl font-extralight tracking-[0.18em] text-white drop-shadow-lg md:text-6xl">
+                  ARIA
+                </p>
+                <p className="mt-2 text-sm font-medium tracking-[0.35em] text-white drop-shadow-lg md:text-base">
+                  RESERVE MIAMI
+                </p>
+              </div>
+
+              <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
+                <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm">
+                  YADIRA PORTUONDO
+                </p>
+                <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px]">
+                  REALTOR® | SOUTH FLORIDA
+                </p>
+              </div>
+            </div>
+
+            {/* INFORMACIÓN: SOLO ESCRITORIO */}
+            <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+              <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
+                PROYECTO DESTACADO
+              </p>
+
+              <h3 className="mb-5 text-3xl font-bold text-white">
+                Aria Reserve Miami
+              </h3>
+
+              <p className="mb-8 text-base leading-relaxed text-gray-200">
+                Dos torres residenciales frente a la Bahía de Biscayne,
+                con arquitectura contemporánea, amenidades exclusivas
+                y una ubicación privilegiada en Edgewater.
+              </p>
+
+              <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
+                CONOCER PROYECTO
+              </span>
+            </div>
+          </div>
+
+          {/* INFORMACIÓN: SOLO CELULAR */}
+          <div className="bg-white p-6 md:hidden">
+            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
+              PROYECTO DESTACADO
+            </p>
+
+            <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
+              Aria Reserve Miami
+            </h3>
+
+            <p className="mb-5 text-base leading-relaxed text-gray-600">
+              Dos torres residenciales frente a la Bahía de Biscayne,
+              con arquitectura contemporánea, amenidades exclusivas
+              y una ubicación privilegiada en Edgewater.
+            </p>
+
+            <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
+              CONOCER PROYECTO
+            </span>
+          </div>
+        </Link>
+      </article>
+      )}
+
+
+      {/* TWENTYSIXTH & 2ND WYNWOOD RESIDENCES */}
+      {(matchesProjectSearch("TwentySixth & 2nd Wynwood Residences", "Wynwood Miami", projects.find((project) => project.href === "/proyectos/twentysixth-2nd")?.propertyTypes)) && (
+      <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
+        <Link href="/proyectos/twentysixth-2nd" className="block">
+          <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
+            <img
+              src="/proyectos/twentysixth-2nd/fachada.webp"
+              alt="TwentySixth & 2nd Wynwood Residences"
+              className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
+              loading="lazy"
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
+
+            <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
+              WYNWOOD · MIAMI
+            </span>
+
+            {/* IDENTIDAD DEL PROYECTO */}
+            <div className="absolute inset-0 flex items-center justify-center px-6 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
+              <div className="text-center">
+                <p className="text-3xl font-light tracking-[0.12em] text-white drop-shadow-lg md:text-4xl">
+                  TWENTYSIXTH
+                </p>
+                <p className="mt-1 text-2xl font-light tracking-[0.15em] text-white drop-shadow-lg md:text-3xl">
+                  & 2ND
+                </p>
+                <p className="mt-2 text-xs font-medium tracking-[0.3em] text-white drop-shadow-lg">
+                  WYNWOOD RESIDENCES
+                </p>
+              </div>
+
+              <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
+                <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm">
+                  YADIRA PORTUONDO
+                </p>
+                <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px]">
+                  REALTOR® | SOUTH FLORIDA
+                </p>
+              </div>
+            </div>
+
+            {/* INFORMACIÓN: SOLO ESCRITORIO */}
+            <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+              <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
+                PROYECTO DESTACADO
+              </p>
+
+              <h3 className="mb-5 text-2xl font-bold text-white">
+                TwentySixth & 2nd Wynwood Residences
+              </h3>
+
+              <p className="mb-8 text-base leading-relaxed text-gray-200">
+                Una propuesta residencial en Wynwood que integra arquitectura
+                contemporánea, espacios diseñados para el estilo de vida urbano
+                y una ubicación estratégica en Miami.
+              </p>
+
+              <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
+                CONOCER PROYECTO
+              </span>
+            </div>
+          </div>
+
+          {/* INFORMACIÓN: SOLO CELULAR */}
+          <div className="bg-white p-6 md:hidden">
+            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
+              PROYECTO DESTACADO
+            </p>
+
+            <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
+              TwentySixth & 2nd Wynwood Residences
+            </h3>
+
+            <p className="mb-5 text-base leading-relaxed text-gray-600">
+              Una propuesta residencial en Wynwood que integra arquitectura
+              contemporánea, espacios diseñados para el estilo de vida urbano
+              y una ubicación estratégica en Miami.
+            </p>
+
+            <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
+              CONOCER PROYECTO
+            </span>
+          </div>
+        </Link>
+      </article>
+      )}
+
+
       {/* OKAN TOWER */}
+      {(matchesProjectSearch("Okan Tower", "Downtown Miami", projects.find((project) => project.href === "/proyectos/okan-tower")?.propertyTypes)) && (
       <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
         <Link href="/proyectos/okan-tower" className="block">
 
@@ -370,8 +686,10 @@ useEffect(() => {
 
         </Link>
       </article>
+      )}
 
       {/* 72 PARK */}
+      {(matchesProjectSearch("72 Park", "Miami Beach", projects.find((project) => project.href === "/proyectos/72-park")?.propertyTypes)) && (
       <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
         <Link href="/proyectos/72-park" className="block">
 
@@ -450,8 +768,14 @@ useEffect(() => {
 
         </Link>
       </article>
+      )}
 
       {/* NATIIVO FORT LAUDERDALE */}
+      {matchesProjectSearch(
+        "Natiivo Fort Lauderdale",
+        "Fort Lauderdale",
+        projects.find((project) => project.href === "/proyectos/natiivo-fort-lauderdale")?.propertyTypes
+      ) && (
       <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
         <Link href="/proyectos/natiivo-fort-lauderdale" className="block">
 
@@ -530,95 +854,136 @@ useEffect(() => {
 
         </Link>
       </article>
+      )}
 
-      {/* NEXO RESIDENCES */}
-      {/* NEXO RESIDENCES */}
-<article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl lg:col-start-2">
-        <Link href="/proyectos/nexo-residences" className="block">
+      
+{/* NEXO RESIDENCES */}
+<AnimatePresence initial={false}>
+  {(showAllProjects || appliedSearch.trim() !== "" || typeFilter !== "All") &&
+    matchesProjectSearch(
+      "NEXO Residences",
+      "North Miami Beach",
+      projects.find((project) => project.href === "/proyectos/nexo-residences")?.propertyTypes
+    ) && (
+    <motion.article
+      key="nexo-residences"
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      transition={{
+        duration: 0.55,
+        ease: [0.22, 1, 0.36, 1]
+      }}
+      className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl"
+    >
+      <Link href="/proyectos/nexo-residences" className="block">
 
-          <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
-            <img
-              src="/proyectos/nexo-residences/fachada.webp"
-              alt="NEXO Residences, North Miami Beach"
-              className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
-              loading="lazy"
-            />
+        <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
+          <img
+            src="/proyectos/nexo-residences/fachada.webp"
+            alt="NEXO Residences, North Miami Beach"
+            className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
+            loading="lazy"
+          />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
 
-            <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
-              NORTH MIAMI BEACH
-            </span>
+          <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
+            NORTH MIAMI BEACH
+          </span>
 
-            {/* IDENTIDAD DEL PROYECTO Y FIRMA */}
-            <div className="absolute inset-0 flex items-center justify-center px-8 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
-              <div className="text-center">
-                <p className="text-5xl font-extralight tracking-[0.18em] text-white drop-shadow-lg md:text-6xl">
-                  NEXO
-                </p>
-                <p className="mt-2 text-sm font-medium tracking-[0.35em] text-white drop-shadow-lg md:text-base">
-                  RESIDENCES
-                </p>
-              </div>
-
-              <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
-                <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm md:tracking-[0.16em]">
-                  YADIRA PORTUONDO
-                </p>
-                <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px] md:tracking-[0.25em]">
-                  REALTOR® | SOUTH FLORIDA
-                </p>
-              </div>
+          {/* IDENTIDAD DEL PROYECTO Y FIRMA */}
+          <div className="absolute inset-0 flex items-center justify-center px-8 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
+            <div className="text-center">
+              <p className="text-5xl font-extralight tracking-[0.18em] text-white drop-shadow-lg md:text-6xl">
+                NEXO
+              </p>
+              <p className="mt-2 text-sm font-medium tracking-[0.35em] text-white drop-shadow-lg md:text-base">
+                RESIDENCES
+              </p>
             </div>
 
-            {/* INFORMACIÓN: SOLO ESCRITORIO */}
-            <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
-
-              <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
-                PROYECTO DESTACADO
+            <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
+              <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm md:tracking-[0.16em]">
+                YADIRA PORTUONDO
               </p>
-
-              <h3 className="mb-5 text-3xl font-bold text-white">
-                NEXO Residences
-              </h3>
-
-              <p className="mb-8 text-base leading-relaxed text-gray-200">
-                Un concepto residencial contemporáneo que integra diseño,
-                residencias amuebladas y amenidades para disfrutar de
-                North Miami Beach.
+              <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px] md:tracking-[0.25em]">
+                REALTOR® | SOUTH FLORIDA
               </p>
-
-              <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
-                CONOCER PROYECTO
-              </span>
             </div>
           </div>
 
-          {/* INFORMACIÓN: SOLO CELULAR */}
-          <div className="bg-white p-6 md:hidden">
-            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
+          {/* INFORMACIÓN: SOLO ESCRITORIO */}
+          <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+
+            <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
               PROYECTO DESTACADO
             </p>
 
-            <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
+            <h3 className="mb-5 text-3xl font-bold text-white">
               NEXO Residences
             </h3>
 
-            <p className="mb-5 text-base leading-relaxed text-gray-600">
+            <p className="mb-8 text-base leading-relaxed text-gray-200">
               Un concepto residencial contemporáneo que integra diseño,
               residencias amuebladas y amenidades para disfrutar de
               North Miami Beach.
             </p>
 
-            <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
+            <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
               CONOCER PROYECTO
             </span>
           </div>
+        </div>
 
-        </Link>
-      </article>
+        {/* INFORMACIÓN: SOLO CELULAR */}
+        <div className="bg-white p-6 md:hidden">
+          <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
+            PROYECTO DESTACADO
+          </p>
+
+          <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
+            NEXO Residences
+          </h3>
+
+          <p className="mb-5 text-base leading-relaxed text-gray-600">
+            Un concepto residencial contemporáneo que integra diseño,
+            residencias amuebladas y amenidades para disfrutar de
+            North Miami Beach.
+          </p>
+
+          <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
+            CONOCER PROYECTO
+          </span>
+        </div>
+
+      </Link>
+    </motion.article>
+  )}
+</AnimatePresence>
+
 
     </div>
+    
+    <div className="mt-12 flex justify-center">
+      <button
+        type="button"
+        onClick={() => setShowAllProjects(!showAllProjects)}
+        aria-expanded={showAllProjects}
+        className="group inline-flex items-center gap-3 rounded-full border-2 border-[#0284C7] bg-white px-9 py-4 text-sm font-bold tracking-widest text-[#0284C7] shadow-sm transition-all duration-300 hover:bg-[#0284C7] hover:text-white hover:shadow-lg"
+      >
+        {showAllProjects ? "VER MENOS PROYECTOS" : "VER MÁS PROYECTOS"}
+
+        <span
+          className={`text-xl transition-transform duration-300 ${
+            showAllProjects ? "rotate-180" : ""
+          }`}
+        >
+          ↓
+        </span>
+      </button>
+    </div>
+
   </div>
 </section>
 
