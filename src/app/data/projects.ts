@@ -24,6 +24,13 @@ export const projects: PropertyProject[] = [
     propertyTypes: ["Apartamento"],
   },
   {
+    name: "Edge House Miami",
+    location: "Edgewater, Miami",
+    address: "1837 NE 4th Avenue, Miami, FL 33132",
+    href: "/proyectos/edge-house-miami",
+    propertyTypes: ["Estudio", "Apartamento"],
+  },
+  {
     name: "Frida Kahlo Wynwood Residences",
     location: "Wynwood, Miami",
     address: "119 NW 29th Street, Miami, FL 33127",
