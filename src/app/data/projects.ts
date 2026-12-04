@@ -30,6 +30,15 @@ export const projects: PropertyProject[] = [
     href: "/proyectos/edge-house-miami",
     propertyTypes: ["Estudio", "Apartamento"],
   },
+
+  {
+    name: "Delano Residences & Hotel Miami",
+    location: "Downtown Miami",
+    address: "400 Biscayne Boulevard, Miami, FL 33132",
+    href: "/proyectos/delano-residences-miami",
+    propertyTypes: ["Estudio", "Apartamento"],
+  },
+
   {
     name: "Frida Kahlo Wynwood Residences",
     location: "Wynwood, Miami",

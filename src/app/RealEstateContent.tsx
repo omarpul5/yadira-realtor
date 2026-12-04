@@ -344,6 +344,7 @@ const matchesProjectSearch = (
     <div className="mx-auto grid max-w-md gap-7 md:max-w-none md:grid-cols-2 md:gap-8 lg:grid-cols-3">
 
 
+
       {/* FRIDA KAHLO WYNWOOD RESIDENCES */}
       {(matchesProjectSearch("Frida Kahlo Wynwood Residences", "Wynwood Miami", projects.find((project) => project.href === "/proyectos/frida-kahlo")?.propertyTypes)) && (
       <article className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
@@ -960,110 +961,105 @@ const matchesProjectSearch = (
 </AnimatePresence>
 
 
-{/* EDGE HOUSE MIAMI */}
-<AnimatePresence initial={false}>
-  {(showAllProjects || appliedSearch.trim() !== "" || typeFilter !== "All") &&
-    matchesProjectSearch(
-      "Edge House Miami",
-      "Edgewater, Miami",
-      projects.find((project) => project.href === "/proyectos/edge-house-miami")?.propertyTypes
-    ) && (
-    <motion.article
-      key="edge-house-miami"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      transition={{
-        duration: 0.55,
-        ease: [0.22, 1, 0.36, 1]
-      }}
-      className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl"
-    >
-      <Link href="/proyectos/edge-house-miami" className="block">
+      {/* DELANO RESIDENCES & HOTEL MIAMI */}
+      <AnimatePresence initial={false}>
+        {(showAllProjects || appliedSearch.trim() !== "" || typeFilter !== "All") &&
+          matchesProjectSearch(
+            "Delano Residences & Hotel Miami",
+            "Downtown Miami",
+            projects.find((project) => project.href === "/proyectos/delano-residences-miami")?.propertyTypes
+          ) && (
+        <motion.article
+          key="delano-residences-miami"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          transition={{
+            duration: 0.55,
+            ease: [0.22, 1, 0.36, 1]
+          }}
+          className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl"
+        >
+          <Link href="/proyectos/delano-residences-miami" className="block">
+            <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
+              <img
+                src="/proyectos/delano-residences-miami/fachada.jpg"
+                alt="Delano Residences & Hotel Miami, Downtown Miami"
+                className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
+                loading="lazy"
+              />
 
-        <div className="relative h-[310px] overflow-hidden sm:h-[360px] md:h-[420px]">
-          <img
-            src="/proyectos/edge-house-miami/fachada.jpg"
-            alt="Edge House Miami, Edgewater"
-            className="h-full w-full object-cover transition-transform duration-700 md:group-hover:scale-110"
-            loading="lazy"
-          />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07101F]/80 via-[#07101F]/10 to-[#07101F]/20" />
+              <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
+                DOWNTOWN MIAMI
+              </span>
 
-          <span className="absolute left-4 top-4 z-10 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold tracking-wide text-[#0284C7] shadow-lg md:px-5 md:py-3 md:text-sm">
-            EDGEWATER · MIAMI
-          </span>
+              {/* IDENTIDAD DEL PROYECTO Y FIRMA */}
+              <div className="absolute inset-0 flex items-center justify-center px-8 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
+                <div className="text-center">
+                  <p className="text-5xl font-extralight tracking-[0.18em] text-white drop-shadow-lg md:text-6xl">
+                    DELANO
+                  </p>
+                  <p className="mt-2 text-sm font-medium tracking-[0.3em] text-white drop-shadow-lg md:text-base">
+                    RESIDENCES & HOTEL
+                  </p>
+                </div>
 
-          {/* IDENTIDAD DEL PROYECTO */}
-          <div className="absolute inset-0 flex items-center justify-center px-8 pb-4 transition-all duration-500 md:group-hover:scale-90 md:group-hover:opacity-0">
-            <div className="text-center">
-              <p className="text-4xl font-light tracking-[0.12em] text-white drop-shadow-lg md:text-5xl">
-                EDGE HOUSE
-              </p>
-              <p className="mt-2 text-sm font-medium tracking-[0.3em] text-white drop-shadow-lg">
-                MIAMI
-              </p>
+                <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
+                  <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm">
+                    YADIRA PORTUONDO
+                  </p>
+                  <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px]">
+                    REALTOR® | SOUTH FLORIDA
+                  </p>
+                </div>
+              </div>
+
+              {/* INFORMACIÓN: SOLO ESCRITORIO */}
+              <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+                <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
+                  PROYECTO DESTACADO
+                </p>
+
+                <h3 className="mb-5 text-3xl font-bold text-white">
+                  Delano Residences & Hotel Miami
+                </h3>
+
+                <p className="mb-8 text-base leading-relaxed text-gray-200">
+                  Una propuesta residencial de 90 pisos que integra diseño,
+                  hospitalidad y bienestar en el corazón de Downtown Miami.
+                </p>
+
+                <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
+                  CONOCER PROYECTO
+                </span>
+              </div>
             </div>
 
-            <div className="absolute bottom-7 left-0 right-0 text-center md:bottom-8">
-              <p className="text-xs font-semibold tracking-[0.14em] text-white drop-shadow-md md:text-sm">
-                YADIRA PORTUONDO
+            {/* INFORMACIÓN: SOLO CELULAR */}
+            <div className="bg-white p-6 md:hidden">
+              <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
+                PROYECTO DESTACADO
               </p>
-              <p className="mt-1 text-[8px] font-medium tracking-[0.2em] text-white/90 drop-shadow-md md:text-[9px]">
-                REALTOR® | SOUTH FLORIDA
+
+              <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
+                Delano Residences & Hotel Miami
+              </h3>
+
+              <p className="mb-5 text-base leading-relaxed text-gray-600">
+                Una propuesta residencial de 90 pisos que integra diseño,
+                hospitalidad y bienestar en el corazón de Downtown Miami.
               </p>
+
+              <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
+                CONOCER PROYECTO
+              </span>
             </div>
-          </div>
-
-          {/* INFORMACIÓN: SOLO ESCRITORIO */}
-          <div className="absolute inset-0 hidden flex-col justify-center bg-gradient-to-b from-[#07101F]/95 via-[#17263D]/95 to-[#07101F]/95 p-7 text-center opacity-0 transition-all duration-500 md:flex md:translate-y-6 md:group-hover:translate-y-0 md:group-hover:opacity-100">
-
-            <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#C8A96B]">
-              PROYECTO DESTACADO
-            </p>
-
-            <h3 className="mb-5 text-3xl font-bold text-white">
-              Edge House Miami
-            </h3>
-
-            <p className="mb-8 text-base leading-relaxed text-gray-200">
-              Una propuesta residencial de 57 pisos en Edgewater,
-              con diseño contemporáneo, residencias amobladas y
-              amenidades para disfrutar de Miami.
-            </p>
-
-            <span className="inline-flex items-center justify-center rounded-xl bg-[#0284C7] px-6 py-4 text-sm font-bold tracking-wide text-white">
-              CONOCER PROYECTO
-            </span>
-          </div>
-        </div>
-
-        {/* INFORMACIÓN: SOLO CELULAR */}
-        <div className="bg-white p-6 md:hidden">
-          <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#C8A96B]">
-            PROYECTO DESTACADO
-          </p>
-
-          <h3 className="mb-3 text-2xl font-bold text-[#1E293B]">
-            Edge House Miami
-          </h3>
-
-          <p className="mb-5 text-base leading-relaxed text-gray-600">
-            Una propuesta residencial de 57 pisos en Edgewater,
-            con diseño contemporáneo, residencias amobladas y
-            amenidades para disfrutar de Miami.
-          </p>
-
-          <span className="inline-flex w-full items-center justify-center rounded-xl bg-[#0284C7] px-5 py-4 text-sm font-bold tracking-wide text-white">
-            CONOCER PROYECTO
-          </span>
-        </div>
-
-      </Link>
-    </motion.article>
-  )}
-</AnimatePresence>
+          </Link>
+        </motion.article>
+        )}
+      </AnimatePresence>
 
 
     </div>
