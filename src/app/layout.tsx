@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://yadiraportuondo.com"),
+
+  verification: {
+    google: "IK_Lg-xPZCT0TFaDs2-m0Hwm3DI4NoZMvLowbmPPg5o",
+  },
+
   title: "Yadira Portuondo | Bienes Raíces en Miami",
   description:
     "Abriendo puertas a tu mejor inversión en Miami y South Florida.",
