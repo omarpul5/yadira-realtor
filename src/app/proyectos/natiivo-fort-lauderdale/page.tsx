@@ -72,6 +72,31 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+  const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "Natiivo Fort Lauderdale",
+  description:
+    "Desarrollo residencial en Downtown Fort Lauderdale que integra arquitectura contemporánea, residencias, hospitalidad y espacios de bienestar.",
+  url: "https://yadiraportuondo.com/proyectos/natiivo-fort-lauderdale",
+  image: [
+    "https://yadiraportuondo.com/proyectos/natiivo-fort-lauderdale/fachada.jpg",
+    "https://yadiraportuondo.com/proyectos/natiivo-fort-lauderdale/acceso.jpg",
+    "https://yadiraportuondo.com/proyectos/natiivo-fort-lauderdale/amenidades.jpg",
+    "https://yadiraportuondo.com/proyectos/natiivo-fort-lauderdale/gimnasio.jpg",
+    "https://yadiraportuondo.com/proyectos/natiivo-fort-lauderdale/ubicacion.jpg",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "200 West Broward Boulevard",
+    addressLocality: "Fort Lauderdale",
+    addressRegion: "FL",
+    postalCode: "33311",
+    addressCountry: "US",
+  },
+  numberOfFloors: 40,
+};
+
 export default function NatiivoFortLauderdalePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -95,6 +120,12 @@ export default function NatiivoFortLauderdalePage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{
+    __html: JSON.stringify(structuredData),
+  }}
+/>
 
       {/* ENCABEZADO PRINCIPAL */}
       <header
@@ -198,7 +229,7 @@ export default function NatiivoFortLauderdalePage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/natiivo-fort-lauderdale/fachada.jpg"
-          alt="Diseño arquitectónico de Natiivo Fort Lauderdale"
+          alt="Fachada de Natiivo Fort Lauderdale, desarrollo residencial en Downtown Fort Lauderdale, Florida"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -297,7 +328,7 @@ export default function NatiivoFortLauderdalePage() {
           <div className="relative">
             <img
               src="/proyectos/natiivo-fort-lauderdale/acceso.jpg"
-              alt="Acceso y diseño arquitectónico de Natiivo"
+              alt="Acceso principal y arquitectura de Natiivo Fort Lauderdale"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -344,7 +375,7 @@ export default function NatiivoFortLauderdalePage() {
             >
               <img
                 src="/proyectos/natiivo-fort-lauderdale/amenidades.jpg"
-                alt="Piscina y espacios sociales de Natiivo"
+                alt="Piscina y espacios sociales de Natiivo Fort Lauderdale en Florida"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -365,7 +396,7 @@ export default function NatiivoFortLauderdalePage() {
               >
                 <img
                   src="/proyectos/natiivo-fort-lauderdale/gimnasio.jpg"
-                  alt="Espacios de fitness y bienestar"
+                  alt="Gimnasio y espacios de acondicionamiento físico de Natiivo Fort Lauderdale"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -384,7 +415,7 @@ export default function NatiivoFortLauderdalePage() {
               >
                 <img
                   src="/proyectos/natiivo-fort-lauderdale/ubicacion.jpg"
-                  alt="Entorno urbano de Fort Lauderdale"
+                  alt="Entorno urbano y ubicación de Natiivo en Downtown Fort Lauderdale"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 

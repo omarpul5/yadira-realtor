@@ -24,7 +24,7 @@ export default function PoliticaPrivacidad() {
           </h1>
 
           <p className="text-sm text-gray-500">
-            Fecha de entrada en vigor: 3 de diciembre de 2026
+            Fecha de entrada en vigor: 4 de diciembre de 2026
           </p>
         </div>
 
@@ -148,8 +148,7 @@ export default function PoliticaPrivacidad() {
               de privacidad de dicho proveedor.
             </p>
             <p className="mt-3">
-              Puedes consultar sus políticas en:
-              {" "}
+              Puedes consultar sus políticas en:{" "}
               <a
                 href="https://www.whatsapp.com/legal/privacy-policy"
                 target="_blank"
@@ -166,23 +165,34 @@ export default function PoliticaPrivacidad() {
               5. Almacenamiento y conservación de la información
             </h2>
             <p>
-              Los formularios de descarga descritos en esta política
-              no implementan actualmente un mecanismo propio de envío
-              a una base de datos o a un sistema de correo electrónico.
+              Los datos proporcionados mediante los formularios del
+              sitio web son procesados a través de Netlify Forms,
+              servicio utilizado para recibir y gestionar los envíos
+              realizados por los visitantes.
             </p>
             <p className="mt-3">
-              Esto no significa que no pueda existir tratamiento de
-              información por parte de los servicios tecnológicos que
-              permiten alojar, operar y proteger el sitio web, ni por
-              parte de las plataformas externas que el visitante
-              decida utilizar.
+              Las notificaciones de los envíos se reciben en el correo
+              electrónico yadiraportuondos@gmail.com, con el propósito
+              de atender las solicitudes relacionadas con las guías
+              y los servicios inmobiliarios.
             </p>
             <p className="mt-3">
-              Cuando la información sea recibida mediante WhatsApp
-              u otro canal de comunicación, su conservación dependerá
-              de las interacciones realizadas, de las necesidades
-              legítimas de atención y de las obligaciones legales
-              aplicables.
+              La información de los formularios puede ser almacenada
+              y gestionada mediante los servicios tecnológicos
+              utilizados para su recepción y funcionamiento. Esto no
+              implica que el sitio web disponga actualmente de una
+              base de datos propia de clientes.
+            </p>
+            <p className="mt-3">
+              Los datos se conservarán durante el tiempo necesario
+              para atender las solicitudes recibidas y cumplir las
+              finalidades informadas, así como las obligaciones
+              legales aplicables.
+            </p>
+            <p className="mt-3">
+              Cuando el visitante decida comunicarse mediante
+              WhatsApp, la información compartida estará sujeta
+              también a las condiciones de dicha plataforma.
             </p>
           </section>
 
@@ -193,14 +203,20 @@ export default function PoliticaPrivacidad() {
             <p>
               La información puede ser tratada por proveedores
               tecnológicos que intervengan en el alojamiento,
-              funcionamiento, mantenimiento y seguridad del sitio web,
-              así como por las plataformas externas que el visitante
-              utilice voluntariamente para comunicarse.
+              funcionamiento, mantenimiento y seguridad del sitio web.
             </p>
             <p className="mt-3">
-              En particular, si el visitante decide enviar el mensaje
-              preparado por el formulario, la información incluida
-              en dicho mensaje será comunicada mediante WhatsApp.
+              En particular, Netlify proporciona servicios
+              tecnológicos relacionados con la recepción y gestión
+              de los formularios del sitio web. El tratamiento de
+              información por parte de este proveedor está sujeto
+              a sus propias condiciones y políticas de privacidad.
+            </p>
+            <p className="mt-3">
+              Si el visitante decide enviar el mensaje preparado
+              por el formulario, la información incluida en dicho
+              mensaje será comunicada mediante WhatsApp, plataforma
+              independiente de este sitio web.
             </p>
             <p className="mt-3">
               La información también podrá ser comunicada cuando
@@ -255,7 +271,7 @@ export default function PoliticaPrivacidad() {
             </ul>
             <p className="mt-3">
               Para presentar una solicitud, el visitante puede
-              comunicarse mediante el canal de contacto indicado
+              comunicarse mediante el correo electrónico indicado
               en esta política. Las solicitudes serán evaluadas
               conforme a la legislación aplicable y podrán requerir
               una verificación razonable de identidad.
@@ -312,6 +328,13 @@ export default function PoliticaPrivacidad() {
               <p className="font-semibold text-[#1E293B]">
                 Yadira Portuondo
               </p>
+
+              <a
+                href="mailto:yadiraportuondos@gmail.com"
+                className="mt-2 block font-semibold text-[#0284C7] underline"
+              >
+                Correo: yadiraportuondos@gmail.com
+              </a>
 
               <a
                 href="https://wa.me/13056290218"

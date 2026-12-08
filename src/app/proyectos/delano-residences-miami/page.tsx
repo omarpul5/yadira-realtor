@@ -71,6 +71,31 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "Delano Residences & Hotel Miami",
+  description:
+    "Desarrollo residencial y hotelero de 90 pisos ubicado en 400 Biscayne Boulevard, Downtown Miami. El proyecto integra residencias, hospitalidad, gastronomía y amenidades de bienestar, con arquitectura de Carlos Ott y CUBE3 e interiores de Meyer Davis.",
+  url: "https://yadiraportuondo.com/proyectos/delano-residences-miami",
+  image: [
+    "https://yadiraportuondo.com/proyectos/delano-residences-miami/fachada.jpg",
+    "https://yadiraportuondo.com/proyectos/delano-residences-miami/interior.jpg",
+    "https://yadiraportuondo.com/proyectos/delano-residences-miami/piscina.jpg",
+    "https://yadiraportuondo.com/proyectos/delano-residences-miami/amenidades.jpg",
+    "https://yadiraportuondo.com/proyectos/delano-residences-miami/lobby.jpg",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "400 Biscayne Boulevard",
+    addressLocality: "Miami",
+    addressRegion: "FL",
+    postalCode: "33132",
+    addressCountry: "US",
+  },
+  numberOfFloors: 90,
+};
+
 export default function DelanoResidencesMiamiPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -94,6 +119,11 @@ export default function DelanoResidencesMiamiPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
       {/* ENCABEZADO */}
       <header
         className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${headerBackground}`}
@@ -190,7 +220,7 @@ export default function DelanoResidencesMiamiPage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/delano-residences-miami/fachada.jpg"
-          alt="Render arquitectónico de Delano Residences & Hotel Miami"
+          alt="Fachada de Delano Residences & Hotel Miami, torre residencial y hotelera de 90 pisos en Downtown Miami"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -284,7 +314,7 @@ export default function DelanoResidencesMiamiPage() {
           <div className="relative">
             <img
               src="/proyectos/delano-residences-miami/interior.jpg"
-              alt="Interiores residenciales de Delano Miami"
+              alt="Interior de una residencia de Delano Residences & Hotel Miami en Downtown Miami"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -322,7 +352,7 @@ export default function DelanoResidencesMiamiPage() {
             >
               <img
                 src="/proyectos/delano-residences-miami/piscina.jpg"
-                alt="Piscina estilo resort de Delano Miami"
+                alt="Piscina estilo resort de Delano Residences & Hotel Miami con vistas al skyline de Downtown Miami"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -342,7 +372,7 @@ export default function DelanoResidencesMiamiPage() {
               >
                 <img
                   src="/proyectos/delano-residences-miami/amenidades.jpg"
-                  alt="Amenidades de Delano Miami"
+                  alt="Amenidades y espacios de bienestar de Delano Residences & Hotel Miami en Downtown Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -361,7 +391,7 @@ export default function DelanoResidencesMiamiPage() {
               >
                 <img
                   src="/proyectos/delano-residences-miami/lobby.jpg"
-                  alt="Lobby de Delano Residences Miami"
+                  alt="Lobby y recepción de Delano Residences & Hotel Miami en Downtown Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 

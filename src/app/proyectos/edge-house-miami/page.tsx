@@ -69,6 +69,32 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "Edge House Miami",
+  description:
+    "Desarrollo residencial de 57 pisos ubicado en Edgewater, Miami. Su propuesta integra arquitectura contemporánea diseñada por Kobi Karp, interiores de Adriana Hoyos Design Studio, residencias amobladas y amenidades orientadas al bienestar.",
+  url: "https://yadiraportuondo.com/proyectos/edge-house-miami",
+  image: [
+    "https://yadiraportuondo.com/proyectos/edge-house-miami/fachada.jpg",
+    "https://yadiraportuondo.com/proyectos/edge-house-miami/interior.jpg",
+    "https://yadiraportuondo.com/proyectos/edge-house-miami/piscina.jpg",
+    "https://yadiraportuondo.com/proyectos/edge-house-miami/amenidades.jpg",
+    "https://yadiraportuondo.com/proyectos/edge-house-miami/lobby.jpg",
+    "https://yadiraportuondo.com/proyectos/edge-house-miami/terraza.jpg",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "1837 NE 4th Avenue",
+    addressLocality: "Miami",
+    addressRegion: "FL",
+    postalCode: "33132",
+    addressCountry: "US",
+  },
+  numberOfFloors: 57,
+};
+
 export default function EdgeHouseMiamiPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -92,6 +118,11 @@ export default function EdgeHouseMiamiPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
 
       {/* ENCABEZADO */}
       <header
@@ -189,7 +220,7 @@ export default function EdgeHouseMiamiPage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/edge-house-miami/fachada.jpg"
-          alt="Edge House Miami"
+          alt="Fachada de Edge House Miami, desarrollo residencial de 57 pisos en Edgewater"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -285,7 +316,7 @@ export default function EdgeHouseMiamiPage() {
           <div className="relative">
             <img
               src="/proyectos/edge-house-miami/interior.jpg"
-              alt="Interiores de Edge House Miami"
+              alt="Interiores contemporáneos de las residencias amobladas de Edge House Miami en Edgewater"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -323,7 +354,7 @@ export default function EdgeHouseMiamiPage() {
             >
               <img
                 src="/proyectos/edge-house-miami/piscina.jpg"
-                alt="Piscinas de Edge House Miami"
+                alt="Piscinas estilo resort de Edge House Miami, desarrollo residencial en Edgewater, Miami"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -343,7 +374,7 @@ export default function EdgeHouseMiamiPage() {
               >
                 <img
                   src="/proyectos/edge-house-miami/amenidades.jpg"
-                  alt="Amenidades de Edge House Miami"
+                  alt="Amenidades y espacios de bienestar de Edge House Miami en Miami, Florida"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -362,7 +393,7 @@ export default function EdgeHouseMiamiPage() {
               >
                 <img
                   src="/proyectos/edge-house-miami/lobby.jpg"
-                  alt="Lobby de Edge House Miami"
+                  alt="Lobby y recepción de Edge House Miami, proyecto residencial en Edgewater"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -420,7 +451,7 @@ export default function EdgeHouseMiamiPage() {
             <div className="overflow-hidden rounded-[28px]">
               <img
                 src="/proyectos/edge-house-miami/terraza.jpg"
-                alt="Terraza de Edge House Miami"
+                alt="Terraza exterior de Edge House Miami con espacios para disfrutar del clima de Miami"
                 className="h-[300px] w-full object-cover"
               />
             </div>

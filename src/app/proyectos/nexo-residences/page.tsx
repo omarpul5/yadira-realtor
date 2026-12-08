@@ -83,6 +83,33 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "NEXO Residences",
+  description:
+    "Desarrollo residencial ubicado en Biscayne Boulevard, North Miami Beach, Florida. Cuenta con residencias amuebladas, espacios de bienestar, áreas sociales y amenidades interiores y exteriores.",
+  url: "https://yadiraportuondo.com/proyectos/nexo-residences",
+  image: [
+    "https://yadiraportuondo.com/proyectos/nexo-residences/fachada.webp",
+    "https://yadiraportuondo.com/proyectos/nexo-residences/sala.jpg",
+    "https://yadiraportuondo.com/proyectos/nexo-residences/piscina.jpg",
+    "https://yadiraportuondo.com/proyectos/nexo-residences/rooftop.jpg",
+    "https://yadiraportuondo.com/proyectos/nexo-residences/gimnasio.jpg",
+    "https://yadiraportuondo.com/proyectos/nexo-residences/zona-social.png",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "13899 Biscayne Boulevard",
+    addressLocality: "North Miami Beach",
+    addressRegion: "FL",
+    postalCode: "33181",
+    addressCountry: "US",
+  },
+  numberOfFloors: 16,
+  numberOfAccommodationUnits: 254,
+};
+
 export default function NexoResidencesPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -106,6 +133,12 @@ export default function NexoResidencesPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData),
+        }}
+      />
 
       {/* ENCABEZADO PRINCIPAL */}
       <header
@@ -209,7 +242,7 @@ export default function NexoResidencesPage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/nexo-residences/fachada.webp"
-          alt="Vista exterior de NEXO Residences en North Miami Beach"
+          alt="Fachada de NEXO Residences, desarrollo residencial en North Miami Beach, Florida"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
 
@@ -308,7 +341,7 @@ export default function NexoResidencesPage() {
           <div className="relative">
             <img
               src="/proyectos/nexo-residences/sala.jpg"
-              alt="Interior residencial de NEXO Residences"
+              alt="Sala de una residencia amueblada de NEXO Residences en North Miami Beach"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -390,7 +423,7 @@ export default function NexoResidencesPage() {
             >
               <img
                 src="/proyectos/nexo-residences/piscina.jpg"
-                alt="Piscina y terraza de NEXO Residences"
+                alt="Piscina estilo resort y terraza de NEXO Residences en North Miami Beach"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -411,7 +444,7 @@ export default function NexoResidencesPage() {
               >
                 <img
                   src="/proyectos/nexo-residences/rooftop.jpg"
-                  alt="Terraza observatorio de NEXO Residences"
+                  alt="Rooftop panorámico y terraza observatorio de NEXO Residences en North Miami Beach"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -430,7 +463,7 @@ export default function NexoResidencesPage() {
               >
                 <img
                   src="/proyectos/nexo-residences/gimnasio.jpg"
-                  alt="Gimnasio de NEXO Residences"
+                  alt="Gimnasio y espacios de fitness de NEXO Residences en North Miami Beach"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -455,7 +488,7 @@ export default function NexoResidencesPage() {
             >
               <img
                 src="/proyectos/nexo-residences/zona-social.png"
-                alt="Zona de hamacas y descanso de NEXO Residences"
+                alt="Zona social con hamacas y espacios verdes de NEXO Residences en North Miami Beach"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -474,7 +507,7 @@ export default function NexoResidencesPage() {
             >
               <img
                 src="/proyectos/nexo-residences/sala.jpg"
-                alt="Sala y comedor de una residencia NEXO"
+                alt="Sala y comedor de una residencia de NEXO Residences en North Miami Beach"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 

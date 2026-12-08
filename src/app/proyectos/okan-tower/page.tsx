@@ -69,6 +69,31 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "Okan Tower Miami",
+  description:
+    "Desarrollo de uso residencial y hotelero de 70 pisos ubicado en Downtown Miami, Florida. Su arquitectura distintiva está inspirada en los pétalos de un tulipán e integra residencias, unidades condo-hotel y servicios hoteleros.",
+  url: "https://yadiraportuondo.com/proyectos/okan-tower",
+  image: [
+    "https://yadiraportuondo.com/proyectos/okan-tower/fachada.jpg",
+    "https://yadiraportuondo.com/proyectos/okan-tower/interior.jpg",
+    "https://yadiraportuondo.com/proyectos/okan-tower/piscina.jpg",
+    "https://yadiraportuondo.com/proyectos/okan-tower/terraza.jpg",
+    "https://yadiraportuondo.com/proyectos/okan-tower/gimnasio.jpg",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "555 N Miami Avenue",
+    addressLocality: "Miami",
+    addressRegion: "FL",
+    postalCode: "33132",
+    addressCountry: "US",
+  },
+  numberOfFloors: 70,
+};
+
 export default function OkanTowerPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -91,6 +116,12 @@ export default function OkanTowerPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData),
+        }}
+      />
 
       {/* ENCABEZADO PRINCIPAL */}
       <header
@@ -196,7 +227,7 @@ export default function OkanTowerPage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/okan-tower/fachada.jpg"
-          alt="Arquitectura de Okan Tower en Miami"
+          alt="Fachada de Okan Tower, desarrollo residencial y hotelero de 70 pisos en Downtown Miami"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -292,7 +323,7 @@ export default function OkanTowerPage() {
           <div className="relative">
             <img
               src="/proyectos/okan-tower/interior.jpg"
-              alt="Interior de Okan Tower"
+              alt="Espacio interior de Okan Tower Miami, proyecto residencial y condo-hotel en Downtown"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -339,7 +370,7 @@ export default function OkanTowerPage() {
             >
               <img
                 src="/proyectos/okan-tower/piscina.jpg"
-                alt="Piscina de Okan Tower"
+                alt="Piscina y área de descanso de Okan Tower en Downtown Miami"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -360,7 +391,7 @@ export default function OkanTowerPage() {
               >
                 <img
                   src="/proyectos/okan-tower/terraza.jpg"
-                  alt="Terraza de Okan Tower"
+                  alt="Terraza panorámica de Okan Tower con vistas de Downtown Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -379,7 +410,7 @@ export default function OkanTowerPage() {
               >
                 <img
                   src="/proyectos/okan-tower/gimnasio.jpg"
-                  alt="Gimnasio de Okan Tower"
+                  alt="Gimnasio y espacio de acondicionamiento físico de Okan Tower Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 

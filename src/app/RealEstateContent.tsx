@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X, MessageCircle, MapPin, Phone, Mail, Star, Home as HomeIcon, CheckCircle } from "lucide-react";
+import { Menu, X, MessageCircle, MapPin, Phone, Mail, Star, Home as HomeIcon, CheckCircle, BedDouble, Bath, Ruler } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { projects } from "./data/projects";
+import { supabase } from "@/lib/supabase";
 
  
 // Ícono SVG nativo para Instagram (Evita errores de lucide-react)
@@ -18,6 +19,20 @@ const InstagramIcon = ({ className = "w-6 h-6" }) => (
 
 
 
+type PublicListing = {
+  id: string; slug: string | null; title: string; description: string | null;
+  operation: "sale" | "rent"; property_type: string; price: number; currency: string | null;
+  price_period: "monthly" | "weekly" | "nightly" | null; address: string | null;
+  neighborhood: string | null; city: string; state: string; beds: number | null;
+  baths: number | null; sqft: number | null; lot_sqft: number | null; main_image: string | null;
+  images: string[] | null; status: "available" | "under_contract" | "sold" | "rented" | "inactive";
+  is_published: boolean; featured: boolean;
+};
+const PUBLIC_PROPERTY_TYPES: Record<string, string> = {
+  apartment: "Apartamento", house: "Casa", condo: "Condominio", townhouse: "Townhouse",
+  multi_family: "Multifamiliar", land: "Terreno", commercial: "Comercial",
+};
+
 export default function Home() {
   // --- ESTADOS DEL COMPONENTE ---
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,6 +42,9 @@ export default function Home() {
   const [appliedSearch, setAppliedSearch] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [showAllProjects, setShowAllProjects] = useState(false);
+  const [publicListings, setPublicListings] = useState<PublicListing[]>([]);
+  const [listingsLoading, setListingsLoading] = useState(true);
+  const [listingsError, setListingsError] = useState("");
   
  
 const filteredProjectLocations = search.trim()
@@ -47,6 +65,28 @@ const filteredProjectLocations = search.trim()
 
 
       
+const normalizeSearchText = (value: string) =>
+  value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+
+const filteredPublicListings = publicListings.filter((listing) => {
+  const searchMatches = !appliedSearch ||
+    normalizeSearchText(`${listing.title} ${listing.neighborhood ?? ""} ${listing.city} ${listing.state} ${listing.address ?? ""}`).includes(normalizeSearchText(appliedSearch));
+  const selectedType = typeFilter === "All" ? "" : typeFilter;
+  const listingType = PUBLIC_PROPERTY_TYPES[listing.property_type] ?? listing.property_type;
+  return searchMatches && (!selectedType || normalizeSearchText(listingType) === normalizeSearchText(selectedType));
+});
+
+const formatPublicPrice = (listing: PublicListing) => {
+  const currency = listing.currency || "USD";
+  const amount = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 0,
+  }).format(Number(listing.price || 0));
+  const price = currency === "USD" ? `US$ ${amount}` : `${currency} ${amount}`;
+  if (listing.operation !== "rent") return price;
+  const period = listing.price_period === "weekly" ? "semana" : listing.price_period === "nightly" ? "noche" : "mes";
+  return `${price} / ${period}`;
+};
+
 const matchesProjectSearch = (
   name: string,
   location: string,
@@ -99,6 +139,32 @@ const matchesProjectSearch = (
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   
+  // Cargar propiedades publicadas desde Supabase.
+  useEffect(() => {
+    let isActive = true;
+    const loadPublicListings = async () => {
+      setListingsLoading(true);
+      setListingsError("");
+      const { data, error } = await supabase
+        .from("property_listings")
+        .select("id, slug, title, description, operation, property_type, price, currency, price_period, address, neighborhood, city, state, beds, baths, sqft, lot_sqft, main_image, images, status, is_published, featured")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+      if (!isActive) return;
+      if (error) {
+        console.error("Error al cargar propiedades públicas:", error.message);
+        setListingsError("Por ahora no fue posible cargar las propiedades. Intenta nuevamente más tarde.");
+        setPublicListings([]);
+      } else {
+        setPublicListings((data ?? []) as PublicListing[]);
+      }
+      setListingsLoading(false);
+    };
+    void loadPublicListings();
+    return () => { isActive = false; };
+  }, []);
+
   // Cargar Favoritos
   useEffect(() => {
     const savedFavorites = localStorage.getItem("favorites");
@@ -263,27 +329,39 @@ const matchesProjectSearch = (
 
                   {search.trim() !== "" && (
                     <div className="absolute left-0 top-full z-50 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-gray-100 bg-white py-2 text-left shadow-xl">
-                      {filteredProjectLocations.length > 0 ? (
-                        filteredProjectLocations.map((project) => (
+                      {filteredProjectLocations.map((project) => (
+                        <Link
+                          key={project.href}
+                          href={project.href}
+                          onClick={() => setSearch("")}
+                          className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-sky-50"
+                        >
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0284C7]">Proyecto de inversión</span>
+                          <span className="text-sm font-bold text-[#1E293B]">{project.name}</span>
+                          <span className="text-xs text-gray-500">{project.location}</span>
+                        </Link>
+                      ))}
+                      {publicListings
+                        .filter((listing) => normalizeSearchText(`${listing.title} ${listing.neighborhood ?? ""} ${listing.city} ${listing.state} ${listing.address ?? ""}`).includes(normalizeSearchText(search)))
+                        .map((listing) => (
                           <Link
-                            key={project.href}
-                            href={project.href}
-                            onClick={() => setSearch("")}
-                            className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-sky-50"
+                            key={listing.id}
+                            href={listing.slug ? `/propiedades/${listing.slug}` : "#properties"}
+                            onClick={(event) => {
+                              if (!listing.slug) event.preventDefault();
+                              setSearch("");
+                            }}
+                            className="flex flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-sky-50"
                           >
-                            <span className="text-sm font-bold text-[#1E293B]">
-                              {project.name}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {project.location}
-                            </span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0284C7]">Propiedad individual</span>
+                            <span className="text-sm font-bold text-[#1E293B]">{listing.title}</span>
+                            <span className="text-xs text-gray-500">{[listing.neighborhood, listing.city, listing.state].filter(Boolean).join(", ")}</span>
                           </Link>
-                        ))
-                      ) : (
-                        <p className="px-4 py-4 text-sm text-gray-500">
-                          No encontramos proyectos para esta ubicación.
-                        </p>
-                      )}
+                        ))}
+                      {filteredProjectLocations.length === 0 &&
+                        !publicListings.some((listing) => normalizeSearchText(`${listing.title} ${listing.neighborhood ?? ""} ${listing.city} ${listing.state} ${listing.address ?? ""}`).includes(normalizeSearchText(search))) && (
+                          <p className="px-4 py-4 text-sm text-gray-500">No encontramos propiedades ni proyectos con esa búsqueda.</p>
+                        )}
                     </div>
                   )}
                 </div>
@@ -295,8 +373,13 @@ const matchesProjectSearch = (
                   className="h-14 w-full cursor-pointer rounded-xl border border-gray-200 bg-gray-50 px-5 text-base text-gray-700 outline-none transition-all hover:border-gray-300 focus:border-[#0284C7] focus:bg-white focus:ring-2 focus:ring-[#0284C7]/10"
                 >
                   <option value="All">Tipo de Propiedad</option>
-                  <option value="Estudio">Estudio</option>
                   <option value="Apartamento">Apartamento</option>
+                  <option value="Casa">Casa</option>
+                  <option value="Condominio">Condominio</option>
+                  <option value="Townhouse">Townhouse</option>
+                  <option value="Multifamiliar">Multifamiliar</option>
+                  <option value="Terreno">Terreno</option>
+                  <option value="Comercial">Comercial</option>
                 </select>
 
                 {/* BOTÓN BUSCAR */}
@@ -304,7 +387,7 @@ const matchesProjectSearch = (
                   type="button"
                   onClick={() => {
                     setAppliedSearch(search.trim());
-                    document.getElementById("projects")?.scrollIntoView({
+                    document.getElementById("properties")?.scrollIntoView({
                       behavior: "smooth",
                     });
                   }}
@@ -320,6 +403,141 @@ const matchesProjectSearch = (
       </section>
 
           
+
+
+{/* PROPIEDADES INDIVIDUALES PUBLICADAS DESDE EL ADMINISTRADOR */}
+<section id="properties" className="scroll-mt-24 bg-[#F7F7F5] px-4 py-14 md:px-6 md:py-20">
+  <div className="mx-auto max-w-7xl">
+    <div className="mb-10 text-center md:mb-14">
+      <p className="mb-4 text-sm font-bold tracking-[0.2em] text-[#0284C7] md:text-base">
+        INVENTARIO INMOBILIARIO
+      </p>
+      <h2 className="text-3xl font-bold text-[#1E293B] md:text-5xl">
+        Propiedades disponibles
+      </h2>
+      <p className="mx-auto mt-5 max-w-4xl text-base leading-relaxed text-gray-600 md:text-xl">
+        Descubre propiedades seleccionadas en Miami y el sur de Florida.
+      </p>
+    </div>
+
+    {listingsLoading ? (
+      <div className="bg-white px-6 py-16 text-center text-sm text-[#777777]">
+        Cargando propiedades...
+      </div>
+    ) : listingsError ? (
+      <div className="bg-white px-6 py-8 text-center text-sm text-amber-800">
+        {listingsError}
+      </div>
+    ) : filteredPublicListings.length === 0 ? (
+      <div className="bg-white px-6 py-16 text-center">
+        <h3 className="text-xl font-medium text-[#252944]">
+          {publicListings.length === 0 ? "Próximamente nuevas propiedades" : "No encontramos propiedades con esos filtros"}
+        </h3>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#777777]">
+          {publicListings.length === 0
+            ? "Estamos preparando nuevas oportunidades inmobiliarias. Vuelve pronto o contáctanos para recibir asesoría."
+            : "Prueba con otra ubicación o selecciona un tipo de propiedad diferente."}
+        </p>
+        {publicListings.length > 0 && (
+          <button
+            type="button"
+            onClick={() => { setAppliedSearch(""); setSearch(""); setTypeFilter("All"); }}
+            className="mt-6 border border-[#252944] px-6 py-3 text-xs font-semibold tracking-wide text-[#252944] transition hover:bg-[#252944] hover:text-white"
+          >
+            LIMPIAR FILTROS
+          </button>
+        )}
+      </div>
+    ) : (
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {filteredPublicListings.map((listing) => {
+          const imageUrl = listing.main_image || listing.images?.[0] || "/placeholder.png";
+          const fullAddress = listing.address || [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(", ");
+          // Prioriza superficie interior; si no está registrada, muestra el área del terreno.
+          // La validación contempla null, undefined y valores numéricos recibidos como texto.
+          const hasInteriorArea =
+            listing.sqft !== null &&
+            listing.sqft !== undefined &&
+            Number.isFinite(Number(listing.sqft));
+
+          const hasLotArea =
+            listing.lot_sqft !== null &&
+            listing.lot_sqft !== undefined &&
+            Number.isFinite(Number(listing.lot_sqft));
+
+          const areaSqFt = hasInteriorArea
+            ? Number(listing.sqft)
+            : hasLotArea
+              ? Number(listing.lot_sqft)
+              : null;
+
+          const areaType = hasInteriorArea ? "interior" : hasLotArea ? "terreno" : "";
+
+          return (
+            <Link
+              key={listing.id}
+              href={listing.slug ? `/propiedades/${listing.slug}` : "#properties"}
+              aria-label={`Ver detalles de ${listing.title}`}
+              onClick={(event) => {
+                if (!listing.slug) event.preventDefault();
+              }}
+              className={`group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_28px_rgba(37,41,68,0.06)] transition-shadow hover:shadow-[0_14px_36px_rgba(37,41,68,0.12)] ${!listing.slug ? "cursor-not-allowed" : "cursor-pointer"}`}
+            >
+              <div className="aspect-[1.45/1] w-full overflow-hidden bg-[#ECEBE7]">
+                <img
+                  src={imageUrl}
+                  alt={listing.title}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                  onError={(event) => { event.currentTarget.src = "/placeholder.png"; }}
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col px-5 pb-3 pt-3 text-center sm:px-6 sm:pt-4">
+                <p className="text-[1.7rem] font-light leading-tight tracking-[-0.045em] text-[#252944] sm:text-[2rem]">
+                  {formatPublicPrice(listing)}
+                </p>
+
+                <p className="mt-1.5 text-sm font-light leading-snug tracking-[-0.025em] text-[#555B70] sm:text-base">
+                  {fullAddress || listing.title}
+                </p>
+
+                <div className="mt-3 grid grid-cols-3 items-center gap-1 text-[#252944]">
+                  <div className="flex flex-col items-center gap-1">
+                    <BedDouble size={22} strokeWidth={2} className="text-[#3E4573]" />
+                    <span className="text-sm font-medium text-[#252944] sm:text-base">
+                      {listing.beds !== null ? `${listing.beds} Habs` : "—"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <Bath size={22} strokeWidth={2} className="text-[#3E4573]" />
+                    <span className="text-sm font-medium text-[#252944] sm:text-base">
+                      {listing.baths !== null ? `${listing.baths} Baños` : "—"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <Ruler size={22} strokeWidth={2} className="text-[#3E4573]" />
+                    <span className="text-sm font-medium leading-tight text-[#252944] sm:text-base">
+                      {areaSqFt !== null ? `${areaSqFt.toLocaleString("es-CO", { maximumFractionDigits: 0 })} Pies²` : "Área por confirmar"}
+                    </span>
+                    {areaType && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">{areaType}</span>}
+                  </div>
+                </div>
+              </div>
+
+              <span
+                className="mt-0 flex min-h-[48px] w-full items-center justify-center bg-[#252944] px-5 py-2.5 text-center text-base font-medium text-white transition-colors duration-300 group-hover:bg-[#3E4573] sm:min-h-[52px] sm:text-lg"
+              >
+                {listing.slug ? "Ver detalles" : "Detalles no disponibles"}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</section>
+
 
 
 {/* PROYECTOS DE INVERSIÓN */}

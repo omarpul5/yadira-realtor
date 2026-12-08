@@ -70,6 +70,31 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "TwentySixth & 2nd Wynwood Residences",
+  description:
+    "Desarrollo residencial boutique de ocho niveles y 233 residencias ubicado en Wynwood, Miami. Su propuesta integra residencias amobladas, espacios de trabajo y amenidades enfocadas en el bienestar.",
+  url: "https://yadiraportuondo.com/proyectos/twentysixth-2nd",
+  image: [
+    "https://yadiraportuondo.com/proyectos/twentysixth-2nd/fachada.webp",
+    "https://yadiraportuondo.com/proyectos/twentysixth-2nd/sala.webp",
+    "https://yadiraportuondo.com/proyectos/twentysixth-2nd/piscina.webp",
+    "https://yadiraportuondo.com/proyectos/twentysixth-2nd/jardin.webp",
+    "https://yadiraportuondo.com/proyectos/twentysixth-2nd/lobby.webp",
+    "https://yadiraportuondo.com/proyectos/twentysixth-2nd/oficina.webp",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Miami",
+    addressRegion: "FL",
+    addressCountry: "US",
+  },
+  numberOfFloors: 8,
+  numberOfAccommodationUnits: 233,
+};
+
 export default function TwentySixthPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -91,6 +116,11 @@ export default function TwentySixthPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
 
       {/* ENCABEZADO PRINCIPAL */}
       <header
@@ -197,7 +227,7 @@ export default function TwentySixthPage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/twentysixth-2nd/fachada.webp"
-          alt="TwentySixth & 2nd Wynwood Residences"
+          alt="Fachada de TwentySixth & 2nd Wynwood Residences, desarrollo residencial boutique en Wynwood, Miami"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -299,7 +329,7 @@ export default function TwentySixthPage() {
           <div className="relative">
             <img
               src="/proyectos/twentysixth-2nd/sala.webp"
-              alt="Interior residencial de TwentySixth & 2nd"
+              alt="Sala de una residencia amoblada de TwentySixth & 2nd Wynwood Residences en Miami"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -348,7 +378,7 @@ export default function TwentySixthPage() {
             >
               <img
                 src="/proyectos/twentysixth-2nd/piscina.webp"
-                alt="Piscina en la azotea de TwentySixth & 2nd"
+                alt="Piscina estilo resort Sky Swim Lounge en la azotea de TwentySixth & 2nd Wynwood Residences"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -370,7 +400,7 @@ export default function TwentySixthPage() {
               >
                 <img
                   src="/proyectos/twentysixth-2nd/jardin.webp"
-                  alt="Jardín y casa de cristal"
+                  alt="Jardín y espacios exteriores de bienestar de TwentySixth & 2nd en Wynwood, Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -390,7 +420,7 @@ export default function TwentySixthPage() {
               >
                 <img
                   src="/proyectos/twentysixth-2nd/lobby.webp"
-                  alt="Lobby de TwentySixth & 2nd"
+                  alt="Lobby y recepción de TwentySixth & 2nd Wynwood Residences en Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -458,7 +488,7 @@ export default function TwentySixthPage() {
           <div className="mt-12 grid gap-6 md:grid-cols-2 md:items-center">
             <img
               src="/proyectos/twentysixth-2nd/oficina.webp"
-              alt="Suite de oficina de TwentySixth & 2nd"
+              alt="Suite de oficina y espacio de trabajo de TwentySixth & 2nd Wynwood Residences"
               className="h-[340px] w-full rounded-[28px] object-cover shadow-lg"
             />
 

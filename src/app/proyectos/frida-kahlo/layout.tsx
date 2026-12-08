@@ -1,23 +1,24 @@
+
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Frida Kahlo Wynwood Residences Miami | Yadira Portuondo",
+  title: "Frida Kahlo Wynwood Residences | Apartamentos en Miami",
   description:
-    "Descubre Frida Kahlo Wynwood Residences, un desarrollo residencial en el distrito artístico de Wynwood, Miami, con residencias amuebladas, amenidades de bienestar y arquitectura inspirada en el arte. Solicita información con Yadira Portuondo.",
+    "Descubre Frida Kahlo Wynwood Residences, un desarrollo residencial en Wynwood, Miami, con residencias amuebladas, amenidades de bienestar y arquitectura inspirada en el arte. Solicita asesoría con Yadira Portuondo.",
   alternates: {
     canonical: "https://yadiraportuondo.com/proyectos/frida-kahlo",
   },
   openGraph: {
-    title: "Frida Kahlo Wynwood Residences | Yadira Portuondo",
+    title: "Frida Kahlo Wynwood Residences | Wynwood Miami",
     description:
-      "Conoce Frida Kahlo Wynwood Residences, sus residencias, amenidades y ubicación en el corazón de Wynwood, Miami.",
+      "Explora este desarrollo residencial en Wynwood: residencias amuebladas, amenidades de bienestar y una propuesta arquitectónica inspirada en el arte.",
     url: "https://yadiraportuondo.com/proyectos/frida-kahlo",
     siteName: "Yadira Portuondo",
     type: "website",
     images: [
       {
         url: "https://yadiraportuondo.com/proyectos/frida-kahlo/fachada.webp",
-        alt: "Frida Kahlo Wynwood Residences en Miami",
+        alt: "Fachada de Frida Kahlo Wynwood Residences en Miami",
       },
     ],
   },

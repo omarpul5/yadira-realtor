@@ -69,6 +69,32 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "Aria Reserve Miami",
+  description:
+    "Desarrollo residencial de dos torres ubicado en Edgewater, Miami, frente a la Bahía de Biscayne. Su propuesta integra arquitectura contemporánea, residencias y espacios de bienestar.",
+  url: "https://yadiraportuondo.com/proyectos/aria-reserve",
+  image: [
+    "https://yadiraportuondo.com/proyectos/aria-reserve/fachada.jpg",
+    "https://yadiraportuondo.com/proyectos/aria-reserve/piscina.jpg",
+    "https://yadiraportuondo.com/proyectos/aria-reserve/terraza.jpg",
+    "https://yadiraportuondo.com/proyectos/aria-reserve/sala.jpg",
+    "https://yadiraportuondo.com/proyectos/aria-reserve/jardin.jpg",
+    "https://yadiraportuondo.com/proyectos/aria-reserve/lobby.jpg",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "725 NE 24th Street",
+    addressLocality: "Miami",
+    addressRegion: "FL",
+    postalCode: "33137",
+    addressCountry: "US",
+  },
+  numberOfFloors: 62,
+};
+
 export default function AriaReservePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -92,6 +118,12 @@ export default function AriaReservePage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+          <script
+             type="application/ld+json"
+               dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData),
+      }}
+    />
 
       {/* ENCABEZADO PRINCIPAL */}
       <header
@@ -198,7 +230,7 @@ export default function AriaReservePage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/aria-reserve/fachada.jpg"
-          alt="Aria Reserve Miami"
+          alt="Fachada de Aria Reserve, desarrollo residencial frente a la Bahía de Biscayne en Edgewater, Miami"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -300,7 +332,7 @@ export default function AriaReservePage() {
           <div className="relative">
             <img
               src="/proyectos/aria-reserve/sala.jpg"
-              alt="Interior residencial de Aria Reserve Miami"
+              alt="Sala de una residencia de Aria Reserve en Edgewater, Miami"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -348,7 +380,7 @@ export default function AriaReservePage() {
             >
               <img
                 src="/proyectos/aria-reserve/piscina.jpg"
-                alt="Piscina de Aria Reserve Miami"
+                alt="Piscina de Aria Reserve frente a la Bahía de Biscayne en Miami"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -369,7 +401,7 @@ export default function AriaReservePage() {
               >
                 <img
                   src="/proyectos/aria-reserve/terraza.jpg"
-                  alt="Terraza y espacios sociales de Aria Reserve Miami"
+                  alt="Terraza y áreas sociales de Aria Reserve en Edgewater, Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -388,7 +420,7 @@ export default function AriaReservePage() {
               >
                 <img
                   src="/proyectos/aria-reserve/jardin.jpg"
-                  alt="Jardines y espacios exteriores de Aria Reserve Miami"
+                  alt="Jardines y áreas exteriores del complejo residencial Aria Reserve Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -450,7 +482,7 @@ export default function AriaReservePage() {
             <div className="overflow-hidden rounded-[28px]">
               <img
                 src="/proyectos/aria-reserve/lobby.jpg"
-                alt="Lobby y espacios interiores de Aria Reserve Miami"
+                alt="Lobby y recepción de Aria Reserve, desarrollo residencial en Miami"
                 className="h-[300px] w-full object-cover"
               />
             </div>

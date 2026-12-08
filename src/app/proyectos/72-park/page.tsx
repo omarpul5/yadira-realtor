@@ -101,35 +101,61 @@ const bodyText =
 const gallery = [
   {
     image: "/proyectos/72-park/piscina.jpg",
-    alt: "Piscina de 72 Park Miami Beach",
+    alt: "Piscina estilo resort de 72 Park en Miami Beach",
     title: "Piscina estilo resort",
     className: "h-[340px] md:h-[480px]",
   },
   {
     image: "/proyectos/72-park/terraza.jpg",
-    alt: "Terraza de 72 Park",
+    alt: "Terraza exterior de 72 Park en North Beach, Miami Beach",
     title: "Espacios exteriores",
     className: "h-[210px] md:h-[227px]",
   },
   {
     image: "/proyectos/72-park/gym.webp",
-    alt: "Gimnasio de 72 Park",
+    alt: "Gimnasio equipado de 72 Park Miami Beach",
     title: "Bienestar y fitness",
     className: "h-[210px] md:h-[227px]",
   },
   {
     image: "/proyectos/72-park/lobby.jpg",
-    alt: "Lobby de 72 Park",
+    alt: "Lobby y recepción de 72 Park Miami Beach",
     title: "Lobby contemporáneo",
     className: "h-[280px] md:h-[340px]",
   },
   {
     image: "/proyectos/72-park/cocina.jpg",
-    alt: "Cocina de una residencia de 72 Park",
+    alt: "Cocina contemporánea de una residencia en 72 Park Miami Beach",
     title: "Diseño interior",
     className: "h-[280px] md:h-[340px]",
   },
 ];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "72 Park Miami Beach",
+  description:
+    "Desarrollo residencial de 22 pisos ubicado en North Beach, Miami Beach, Florida. Ofrece residencias y espacios comunes orientados al bienestar y al estilo de vida junto al océano.",
+  url: "https://yadiraportuondo.com/proyectos/72-park",
+  image: [
+    "https://yadiraportuondo.com/proyectos/72-park/fachada.jpg",
+    "https://yadiraportuondo.com/proyectos/72-park/piscina.jpg",
+    "https://yadiraportuondo.com/proyectos/72-park/terraza.jpg",
+    "https://yadiraportuondo.com/proyectos/72-park/gym.webp",
+    "https://yadiraportuondo.com/proyectos/72-park/lobby.jpg",
+    "https://yadiraportuondo.com/proyectos/72-park/cocina.jpg",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "580 72nd Street",
+    addressLocality: "Miami Beach",
+    addressRegion: "FL",
+    postalCode: "33141",
+    addressCountry: "US",
+  },
+  numberOfFloors: 22,
+};
 
 export default function Park72Page() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -154,6 +180,13 @@ export default function Park72Page() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData),
+        }}
+      />
+      
       {/* ENCABEZADO PRINCIPAL */}
       <header
         className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${headerBackground}`}
@@ -258,7 +291,7 @@ export default function Park72Page() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/72-park/fachada.jpg"
-          alt="Arquitectura de 72 Park Miami Beach"
+          alt="Fachada de 72 Park, desarrollo residencial en North Beach, Miami Beach"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -368,7 +401,7 @@ export default function Park72Page() {
           <div className="relative">
             <img
               src="/proyectos/72-park/terraza.jpg"
-              alt="Terraza de 72 Park"
+              alt="Terraza exterior de 72 Park en North Beach, Miami Beach"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -556,7 +589,7 @@ export default function Park72Page() {
           <div className="relative">
             <img
               src="/proyectos/72-park/cocina.jpg"
-              alt="Diseño interior de una residencia en 72 Park"
+              alt="Cocina contemporánea de una residencia en 72 Park Miami Beach"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
           </div>

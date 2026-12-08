@@ -69,6 +69,31 @@ const sectionTitle =
 const bodyText =
   "text-base leading-relaxed text-[#65717A] md:text-lg";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  name: "Frida Kahlo Wynwood Residences",
+  description:
+    "Desarrollo residencial ubicado en el distrito artístico de Wynwood, Miami. Su concepto combina arquitectura escultórica inspirada en Frida Kahlo, residencias amuebladas, espacios sociales y amenidades enfocadas en el bienestar.",
+  url: "https://yadiraportuondo.com/proyectos/frida-kahlo",
+  image: [
+    "https://yadiraportuondo.com/proyectos/frida-kahlo/fachada.webp",
+    "https://yadiraportuondo.com/proyectos/frida-kahlo/sala.webp",
+    "https://yadiraportuondo.com/proyectos/frida-kahlo/piscina.webp",
+    "https://yadiraportuondo.com/proyectos/frida-kahlo/spa.webp",
+    "https://yadiraportuondo.com/proyectos/frida-kahlo/gimnasio.webp",
+  ],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "119 NW 29th Street",
+    addressLocality: "Miami",
+    addressRegion: "FL",
+    postalCode: "33127",
+    addressCountry: "US",
+  },
+  numberOfAccommodationUnits: 244,
+};
+
 export default function FridaKahloPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -92,6 +117,11 @@ export default function FridaKahloPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] font-sans text-[#252944]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
 
       {/* ENCABEZADO PRINCIPAL */}
       <header
@@ -198,7 +228,7 @@ export default function FridaKahloPage() {
       <section className="relative min-h-[85vh] overflow-hidden">
         <img
           src="/proyectos/frida-kahlo/fachada.webp"
-          alt="Frida Kahlo Wynwood Residences"
+          alt="Fachada de Frida Kahlo Wynwood Residences, desarrollo residencial en Wynwood, Miami"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -300,7 +330,7 @@ export default function FridaKahloPage() {
           <div className="relative">
             <img
               src="/proyectos/frida-kahlo/sala.webp"
-              alt="Interior residencial de Frida Kahlo Wynwood Residences"
+              alt="Sala de una residencia amueblada de Frida Kahlo Wynwood Residences en Wynwood, Miami"
               className="h-[480px] w-full rounded-[32px] object-cover shadow-xl"
             />
 
@@ -349,7 +379,7 @@ export default function FridaKahloPage() {
             >
               <img
                 src="/proyectos/frida-kahlo/piscina.webp"
-                alt="Piscina de Frida Kahlo Wynwood Residences"
+                alt="Piscina y espacios exteriores de Frida Kahlo Wynwood Residences en Miami"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
@@ -370,7 +400,7 @@ export default function FridaKahloPage() {
               >
                 <img
                   src="/proyectos/frida-kahlo/spa.webp"
-                  alt="Terraza y espacios sociales"
+                  alt="Circuito de spa y espacios de bienestar de Frida Kahlo Wynwood Residences en Wynwood"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -389,7 +419,7 @@ export default function FridaKahloPage() {
               >
                 <img
                   src="/proyectos/frida-kahlo/gimnasio.webp"
-                  alt="Gimnasio de Frida Kahlo Wynwood Residences"
+                  alt="Gimnasio equipado de Frida Kahlo Wynwood Residences en Miami"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
 
@@ -451,7 +481,7 @@ export default function FridaKahloPage() {
             <div className="overflow-hidden rounded-[28px]">
               <img
                 src="/proyectos/frida-kahlo/spa.webp"
-                alt="Spa y circuito termal"
+                alt="Spa y circuito termal con sauna, vapor y piscina de inmersión fría en Frida Kahlo Wynwood Residences"
                 className="h-[300px] w-full object-cover"
               />
             </div>

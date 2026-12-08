@@ -2,23 +2,23 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "72 Park Miami Beach | Residencias en North Beach | Yadira Portuondo",
+  title: "72 Park Miami Beach | Residencias en North Beach",
   description:
-    "Conoce 72 Park Miami Beach, un desarrollo residencial en North Beach con piscina estilo resort, amenidades y residencias de diseño contemporáneo. Solicita información con Yadira Portuondo.",
+    "Descubre 72 Park, un desarrollo residencial en North Beach, Miami Beach. Conoce sus residencias contemporáneas, piscina estilo resort y amenidades. Recibe asesoría de Yadira Portuondo.",
   alternates: {
     canonical: "https://yadiraportuondo.com/proyectos/72-park",
   },
   openGraph: {
-    title: "72 Park Miami Beach | Yadira Portuondo",
+    title: "72 Park Miami Beach | Residencias en North Beach",
     description:
-      "Descubre las residencias, amenidades y ubicación de 72 Park en Miami Beach.",
+      "Conoce 72 Park en Miami Beach: residencias contemporáneas, piscina estilo resort y amenidades en North Beach. Solicita información.",
     url: "https://yadiraportuondo.com/proyectos/72-park",
     siteName: "Yadira Portuondo",
     type: "website",
     images: [
       {
         url: "https://yadiraportuondo.com/proyectos/72-park/fachada.jpg",
-        alt: "72 Park Miami Beach",
+        alt: "Fachada del desarrollo residencial 72 Park en Miami Beach",
       },
     ],
   },
