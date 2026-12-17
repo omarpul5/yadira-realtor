@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Política de Privacidad | Yadira Portuondo",
   description:
-    "Consulta cómo se recopila, utiliza y trata la información personal al navegar por el sitio web de Yadira Portuondo y solicitar sus guías inmobiliarias.",
+    "Consulta cómo se recopila, utiliza y trata la información personal al solicitar guías inmobiliarias o información sobre propiedades en el sitio web de Yadira Portuondo.",
 };
 
 export default function PoliticaPrivacidad() {
@@ -24,7 +24,7 @@ export default function PoliticaPrivacidad() {
           </h1>
 
           <p className="text-sm text-gray-500">
-            Fecha de entrada en vigor: 4 de diciembre de 2026
+            Fecha de actualización: 8 de diciembre de 2026
           </p>
         </div>
 
@@ -57,15 +57,23 @@ export default function PoliticaPrivacidad() {
               2. Información que se recopila
             </h2>
             <p>
-              Los formularios disponibles para solicitar las guías
-              inmobiliarias de compradores y vendedores solicitan
-              voluntariamente la siguiente información:
+              Los formularios de las guías inmobiliarias y el formulario
+              de contacto disponible en las fichas de propiedades solicitan
+              voluntariamente información para atender cada solicitud.
             </p>
             <ul className="mt-3 list-disc space-y-2 pl-6">
               <li>Nombre.</li>
               <li>Número de teléfono.</li>
               <li>Dirección de correo electrónico.</li>
+              <li>Nombre o referencia de la propiedad consultada, cuando se utiliza el formulario de una propiedad.</li>
+              <li>Registro de aceptación o autorización de contacto, cuando el formulario lo solicita.</li>
             </ul>
+            <p className="mt-3">
+              En el formulario de una propiedad, el visitante también puede
+              proporcionar la referencia de la propiedad sobre la que desea
+              recibir información. No todos los formularios solicitan los
+              mismos campos.
+            </p>
             <p className="mt-3">
               También pueden generarse datos técnicos relacionados con
               la navegación, el funcionamiento, la seguridad y la
@@ -93,8 +101,16 @@ export default function PoliticaPrivacidad() {
                 compradores y vendedores.
               </li>
               <li>
-                Atender consultas relacionadas con la compra y venta
-                de propiedades.
+                Recibir y atender solicitudes de información sobre
+                propiedades específicas.
+              </li>
+              <li>
+                Conocer el interés del visitante en una propiedad para
+                responder su consulta y darle seguimiento.
+              </li>
+              <li>
+                Atender consultas relacionadas con la compra, venta
+                y otros servicios inmobiliarios ofrecidos en el sitio.
               </li>
               <li>
                 Responder solicitudes de información sobre servicios
@@ -123,23 +139,30 @@ export default function PoliticaPrivacidad() {
             <p>
               Cuando un visitante completa el formulario de una guía,
               el sitio web prepara un mensaje de WhatsApp que contiene
-              su nombre y dirección de correo electrónico.
+              su nombre y dirección de correo electrónico. El número
+              de teléfono solicitado en ese formulario no se incorpora
+              actualmente al mensaje generado.
             </p>
             <p className="mt-3">
-              A continuación, el sitio abre una conversación con
-              Yadira Portuondo a través del número +1 305 629 0218.
-              El visitante puede revisar el mensaje y decidir si desea
-              enviarlo.
+              En el formulario de contacto de una propiedad, el sitio
+              registra mediante Netlify Forms el nombre, teléfono,
+              correo electrónico, aceptación indicada y referencia de
+              la propiedad consultada. Después prepara un mensaje de
+              WhatsApp con los datos de contacto y la referencia de esa
+              propiedad.
             </p>
             <p className="mt-3">
-              El número de teléfono solicitado en el formulario no se
-              incorpora actualmente al mensaje de WhatsApp generado
-              automáticamente.
+              En ambos casos, el sitio abre una conversación con Yadira
+              Portuondo a través del número +1 305 629 0218. El visitante
+              puede revisar el mensaje y decidir si desea enviarlo.
+              La apertura de WhatsApp no significa que el mensaje haya
+              sido enviado automáticamente.
             </p>
             <p className="mt-3">
-              La descarga del documento PDF se realiza desde el sitio
-              web. La apertura de WhatsApp no significa que el mensaje
-              haya sido enviado automáticamente.
+              En el caso de las guías, la descarga del documento PDF se
+              realiza desde el sitio web. En el caso del formulario de
+              propiedades, el envío se registra en Netlify Forms antes
+              de continuar la conversación por WhatsApp.
             </p>
             <p className="mt-3">
               WhatsApp es una plataforma independiente. Si el visitante
@@ -171,17 +194,18 @@ export default function PoliticaPrivacidad() {
               realizados por los visitantes.
             </p>
             <p className="mt-3">
-              Las notificaciones de los envíos se reciben en el correo
-              electrónico yadiraportuondos@gmail.com, con el propósito
-              de atender las solicitudes relacionadas con las guías
-              y los servicios inmobiliarios.
+              Los envíos recibidos mediante Netlify Forms pueden
+              consultarse y gestionarse desde la cuenta utilizada para
+              administrar el sitio. La recepción de avisos por correo
+              electrónico depende de las notificaciones que estén
+              configuradas en esa cuenta.
             </p>
             <p className="mt-3">
               La información de los formularios puede ser almacenada
               y gestionada mediante los servicios tecnológicos
-              utilizados para su recepción y funcionamiento. Esto no
-              implica que el sitio web disponga actualmente de una
-              base de datos propia de clientes.
+              utilizados para su recepción y funcionamiento. Actualmente,
+              el sitio no cuenta con un CRM o una base de datos propia
+              centralizada de clientes.
             </p>
             <p className="mt-3">
               Los datos se conservarán durante el tiempo necesario
@@ -211,6 +235,9 @@ export default function PoliticaPrivacidad() {
               de los formularios del sitio web. El tratamiento de
               información por parte de este proveedor está sujeto
               a sus propias condiciones y políticas de privacidad.
+              Los datos enviados mediante el formulario de una propiedad
+              incluyen la referencia de esa propiedad para identificar
+              la consulta correspondiente.
             </p>
             <p className="mt-3">
               Si el visitante decide enviar el mensaje preparado

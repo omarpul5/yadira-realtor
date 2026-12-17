@@ -1,13 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import { supabase } from "@/lib/supabase";
 
 export default function GuiaVendedores() {
   const router = useRouter();
@@ -18,55 +19,102 @@ export default function GuiaVendedores() {
     email: "",
   });
 
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isSubmitting || !acceptedPrivacy) return;
+
     setIsSubmitting(true);
 
+    const name = formData.name.trim();
+    const phone = formData.phone.trim();
+    const email = formData.email.trim().toLowerCase();
+
+    const isLocal =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+
     try {
-      const body = new URLSearchParams({
-        "form-name": "guia-vendedores",
-        name: formData.name,
-        phone: formData.phone,
-        email: formData.email,
-        consent: "Aceptado",
-      });
+      // 1. En producción, registrar el formulario en Netlify.
+      // En localhost se omite porque el servidor local no procesa Netlify Forms.
+      if (!isLocal) {
+        const body = new URLSearchParams({
+          "form-name": "guia-vendedores",
+          name,
+          phone,
+          email,
+          consent: "Aceptado",
+        });
 
-      const response = await fetch("/__forms.html", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: body.toString(),
-      });
+        const netlifyResponse = await fetch("/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: body.toString(),
+        });
 
-      if (!response.ok) {
-        throw new Error("No se pudo enviar el formulario");
+        if (!netlifyResponse.ok) {
+          throw new Error(
+            `Netlify no pudo registrar el formulario (${netlifyResponse.status}).`
+          );
+        }
       }
 
-      // Descargar la guía
+      // 2. Guardar el contacto en Supabase.
+      const { error: crmError } = await supabase
+        .from("leads")
+        .insert({
+          full_name: name,
+          phone,
+          email,
+          source: "seller_guide",
+          interest: "sell",
+          message: "Descargó la guía para vendedores.",
+          consent: true,
+        });
+
+      if (crmError) {
+        console.error("Error al guardar el contacto en Supabase:", crmError);
+
+        throw new Error(
+          `No fue posible guardar el contacto en el CRM: ${crmError.message}`
+        );
+      }
+
+      // 3. Descargar la guía de vendedores.
       const link = document.createElement("a");
       link.href = "/guia-vendedores.pdf";
       link.download = "Guia-Vendedores-Miami.pdf";
+
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      // Preparar mensaje para WhatsApp
-      const message = `Hola Yadira, mi nombre es ${formData.name}. Acabo de descargar la guía para vendedores desde tu web. Me gustaría hablar sobre la venta de mi propiedad. Mi teléfono es: ${formData.phone}. Mi correo es: ${formData.email}`;
+      // 4. Preparar el mensaje para WhatsApp.
+      const message = `Hola Yadira, mi nombre es ${name}. Acabo de descargar la guía para vendedores desde tu web. Me gustaría hablar sobre la venta de mi propiedad. Mi teléfono es: ${phone}. Mi correo es: ${email}`;
 
       const whatsappUrl = `https://wa.me/13056290218?text=${encodeURIComponent(
         message
       )}`;
 
-      window.open(whatsappUrl, "_blank");
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 
+      // 5. Redireccionar a la página de agradecimiento.
       router.push("/gracias");
     } catch (error) {
-      console.error("Error al enviar el formulario:", error);
+      console.error("Error al procesar el formulario:", error);
+
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Error desconocido al procesar la solicitud.";
+
       alert(
-        "No fue posible procesar tu solicitud. Por favor, inténtalo nuevamente."
+        `No fue posible completar tu solicitud. ${errorMessage}`
       );
     } finally {
       setIsSubmitting(false);
@@ -78,7 +126,6 @@ export default function GuiaVendedores() {
       <Header />
 
       <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 lg:grid-cols-2">
-
         {/* LADO IZQUIERDO: TEXTO */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -158,7 +205,7 @@ export default function GuiaVendedores() {
 
             <div className="w-full">
               <PhoneInput
-                country={"us"}
+                country="us"
                 value={formData.phone}
                 onChange={(phone) =>
                   setFormData({ ...formData, phone: `+${phone}` })
@@ -193,6 +240,8 @@ export default function GuiaVendedores() {
                 type="checkbox"
                 name="consent"
                 value="Aceptado"
+                checked={acceptedPrivacy}
+                onChange={(e) => setAcceptedPrivacy(e.target.checked)}
                 className="mt-1 flex-shrink-0"
                 required
               />
@@ -209,8 +258,8 @@ export default function GuiaVendedores() {
                   className="font-semibold text-[#0284C7] underline"
                 >
                   Política de Privacidad
-                </a>
-                {" "}y autorizo el uso de mis datos para gestionar mi solicitud
+                </a>{" "}
+                y autorizo el uso de mis datos para gestionar mi solicitud
                 y facilitar el contacto conmigo por WhatsApp a través de
                 Yadira Portuondo.
               </label>
@@ -218,9 +267,9 @@ export default function GuiaVendedores() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !acceptedPrivacy}
               className={`mt-2 w-full rounded-xl py-4 font-bold shadow-md transition ${
-                isSubmitting
+                isSubmitting || !acceptedPrivacy
                   ? "bg-gray-400 text-white"
                   : "bg-[#1E293B] text-white hover:bg-[#334155]"
               }`}

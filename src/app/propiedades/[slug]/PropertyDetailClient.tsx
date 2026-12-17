@@ -56,7 +56,6 @@ type PropertyListing = {
 };
 
 const NAVY = "#252944";
-const BLUE = "#3E4573";
 const YADIRA_PHONE = "+1 (305) 629-0218";
 const YADIRA_WHATSAPP = "13056290218";
 const YADIRA_EMAIL = "yadiraportuondos@gmail.com";
@@ -137,6 +136,14 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
     async function loadProperty() {
       setLoading(true);
       setLoadError("");
+      setProperty(null);
+      setActiveImage(0);
+      setGalleryOpen(false);
+      setContactName("");
+      setContactPhone("");
+      setContactEmail("");
+      setAcceptedPrivacy(false);
+      setContactStatus("");
 
       const { data, error } = await supabase
         .from("property_listings")
@@ -232,31 +239,68 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
 
     const formData = new URLSearchParams();
     formData.set("form-name", "contacto-propiedad");
+    formData.set("bot-field", "");
     formData.set("name", contactName.trim());
     formData.set("phone", contactPhone.trim());
     formData.set("email", contactEmail.trim());
     formData.set("consent", "Aceptado");
     formData.set("property", property.title);
 
-    try {
-      const response = await fetch("/__forms.html", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: formData.toString(),
-      });
+    const isLocalhost =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
 
-      if (!response.ok) {
-        throw new Error("No fue posible registrar la solicitud.");
+    try {
+      // Netlify Forms solo procesa los envíos en el sitio publicado.
+      // En localhost probamos el registro de Supabase sin intentar enviar a Netlify.
+      if (!isLocalhost) {
+        const response = await fetch("/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: formData.toString(),
+        });
+
+        if (!response.ok) {
+          throw new Error("No fue posible registrar la solicitud en Netlify Forms.");
+        }
       }
 
+      // Guardamos una copia del contacto en el CRM de Supabase.
+      // Un fallo del CRM no debe interrumpir WhatsApp ni el registro de Netlify.
+      let crmSaveFailed = false;
+
+      try {
+        const { error: crmError } = await supabase.from("leads").insert({
+          full_name: contactName.trim(),
+          email: contactEmail.trim().toLowerCase(),
+          phone: contactPhone.trim(),
+          source: "property_contact",
+          interest: property.operation === "rent" ? "rent" : "sale",
+          property_id: property.id,
+          property_title: property.title,
+          property_slug: property.slug,
+          message: `Solicitud de información sobre ${property.title}.`,
+          consent: true,
+        });
+
+        if (crmError) {
+          crmSaveFailed = true;
+          console.error("La solicitud llegó a Netlify, pero no se pudo guardar en el CRM:", crmError.message);
+        }
+      } catch (crmError) {
+        crmSaveFailed = true;
+        console.error("La solicitud llegó a Netlify, pero ocurrió un error al guardar en el CRM:", crmError);
+      }
+
+      // 3. Conservamos el mensaje y la apertura de WhatsApp actuales.
       const message = [
         `Hola Yadira, quiero más información sobre: ${property.title}.`,
         `Nombre: ${contactName.trim()}`,
         `Teléfono: ${contactPhone.trim()}`,
         `Correo: ${contactEmail.trim()}`,
-      ].join("\\n");
+      ].join("\n");
 
       const whatsappUrl = `https://wa.me/${YADIRA_WHATSAPP}?text=${encodeURIComponent(message)}`;
 
@@ -266,11 +310,19 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
         window.location.href = whatsappUrl;
       }
 
-      setContactStatus("Tus datos fueron enviados correctamente. Se abrirá WhatsApp para continuar la conversación.");
+      setContactStatus(
+        crmSaveFailed
+          ? isLocalhost
+            ? "La prueba continuó a WhatsApp, pero el registro interno está pendiente de revisión."
+            : "Tu solicitud fue enviada correctamente. Se abrirá WhatsApp para continuar la conversación. El registro interno está pendiente de revisión."
+          : isLocalhost
+            ? "La prueba se registró en el CRM. Se abrirá WhatsApp para continuar la conversación con Yadira. Netlify se probará cuando el sitio esté publicado."
+            : "Tus datos fueron enviados y registrados correctamente. Se abrirá WhatsApp para continuar la conversación con Yadira."
+      );
     } catch (error) {
       console.error("Error al enviar el formulario de contacto:", error);
       if (whatsappWindow) whatsappWindow.close();
-      setContactStatus("No pudimos registrar tu solicitud. Inténtalo nuevamente.");
+      setContactStatus("No pudimos registrar tu solicitud en el formulario del sitio. Inténtalo nuevamente.");
     } finally {
       setContactSubmitting(false);
     }
@@ -752,7 +804,23 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
           </div>
 
           <div className="grid gap-8 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
-            <form name="contacto-propiedad" onSubmit={submitContactForm} className="space-y-4">
+            <form
+              name="contacto-propiedad"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+              onSubmit={submitContactForm}
+              className="space-y-4"
+            >
+              <input type="hidden" name="form-name" value="contacto-propiedad" />
+              <input
+                type="text"
+                name="bot-field"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               <div>
                 <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-slate-700">
                   Nombre completo
@@ -812,9 +880,9 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
                   className="mt-1 h-4 w-4 shrink-0 accent-[#252944]"
                 />
                 <span>
-                  Acepto que Yadira Portuondo se comunique conmigo por teléfono,
-                  WhatsApp o correo electrónico en relación con esta solicitud.
-                  y autorizo el tratamiento de mis datos para gestionar esta solicitud.
+                  Autorizo a Yadira Portuondo a utilizar mis datos de contacto para
+                  gestionar esta solicitud y comunicarse conmigo por teléfono,
+                  WhatsApp o correo electrónico.
                 </span>
               </label>
 

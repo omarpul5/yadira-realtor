@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -22,11 +23,8 @@ import {
   Utensils,
 } from "lucide-react";
 
-const whatsapp =
-  "https://wa.me/13056290218?text=" +
-  encodeURIComponent(
-    "Hola Yadira, estoy interesado en conocer más información sobre Delano Residences & Hotel Miami."
-  );
+const YADIRA_WHATSAPP = "https://wa.me/13056290218";
+const PROJECT_NAME = "Delano Residences & Hotel Miami";
 
 const features = [
   {
@@ -99,6 +97,87 @@ const structuredData = {
 export default function DelanoResidencesMiamiPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [formStatus, setFormStatus] = useState("");
+
+  const submitProjectInquiry = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!consent) {
+      setFormStatus("Por favor, acepta el tratamiento de tus datos para continuar.");
+      return;
+    }
+
+    // Abrir la pestaña durante la interacción para evitar bloqueadores de ventanas.
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    const whatsappMessage = [
+      "Hola Yadira, estoy interesado en recibir información sobre este proyecto.",
+      "",
+      `Proyecto: ${PROJECT_NAME}`,
+      `Nombre: ${name}`,
+      `Teléfono: ${phone}`,
+      `Correo: ${email}`,
+    ].join("\n");
+
+    try {
+      if (process.env.NODE_ENV === "production") {
+        const netlifyBody = new URLSearchParams({
+          "form-name": "consulta-proyecto",
+          "bot-field": "",
+          name,
+          phone,
+          email,
+          consent: "Aceptado",
+          project: PROJECT_NAME,
+        });
+
+        const netlifyResponse = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: netlifyBody.toString(),
+        });
+
+        if (!netlifyResponse.ok) {
+          throw new Error("No fue posible registrar el formulario en Netlify.");
+        }
+      }
+
+      const { error } = await supabase.from("leads").insert({
+        full_name: name,
+        email,
+        phone,
+        source: "project_inquiry",
+        interest: "investment",
+        message: `Solicitud de información sobre ${PROJECT_NAME}.`,
+        consent: true,
+      });
+
+      if (error) {
+        setFormStatus(
+          "Recibimos tus datos en el formulario. El registro en nuestro CRM quedó pendiente; puedes continuar por WhatsApp."
+        );
+      } else {
+        setFormStatus("¡Gracias! Tus datos fueron enviados correctamente. Te abriré WhatsApp para continuar.");
+      }
+
+      const whatsappUrl = `${YADIRA_WHATSAPP}?text=${encodeURIComponent(whatsappMessage)}`;
+      if (whatsappWindow) {
+        whatsappWindow.location.href = whatsappUrl;
+      } else {
+        window.location.href = whatsappUrl;
+      }
+    } catch (error) {
+      if (whatsappWindow) whatsappWindow.close();
+      console.error("Error al enviar la solicitud:", error);
+      setFormStatus(
+        "No fue posible enviar el formulario. Inténtalo nuevamente o comunícate directamente por WhatsApp."
+      );
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -261,9 +340,7 @@ export default function DelanoResidencesMiamiPage() {
             </div>
 
             <a
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
+              href="#solicitar-informacion"
               className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
             >
               SOLICITAR INFORMACIÓN
@@ -536,33 +613,118 @@ export default function DelanoResidencesMiamiPage() {
       </section>
 
       {/* CONTACTO */}
-      <section className="bg-[#0D1526] px-6 py-24 text-center text-white">
+      <section
+        id="solicitar-informacion"
+        className="scroll-mt-24 bg-[#0D1526] px-6 py-24 text-white"
+      >
         <div className="mx-auto max-w-3xl">
-          <p className={sectionLabel}>
-            HAGAMOS REALIDAD TU PRÓXIMA INVERSIÓN
-          </p>
+          <div className="text-center">
+            <p className={sectionLabel}>
+              HAGAMOS REALIDAD TU PRÓXIMA INVERSIÓN
+            </p>
 
-          <h2 className="mb-7 text-4xl font-light leading-tight tracking-tight text-white md:text-5xl">
-            Conoce Delano Residences & Hotel Miami.
-          </h2>
+            <h2 className="mb-7 text-4xl font-light leading-tight tracking-tight text-white md:text-5xl">
+              Conoce Delano Residences & Hotel Miami.
+            </h2>
 
-          <p className="mb-10 text-base leading-relaxed text-white/75 md:text-lg">
-            Solicita información sobre tipologías, disponibilidad y condiciones
-            vigentes. Yadira te acompañará para conocer los detalles de este
-            proyecto residencial en Downtown Miami.
-          </p>
+            <p className="mb-10 text-base leading-relaxed text-white/75 md:text-lg">
+              Solicita información sobre tipologías, disponibilidad y condiciones
+              vigentes. Yadira te acompañará para conocer los detalles de este
+              proyecto residencial en Downtown Miami.
+            </p>
+          </div>
 
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-9 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
+          <form
+            name="consulta-proyecto"
+            method="POST"
+            data-netlify="true"
+            onSubmit={submitProjectInquiry}
+            className="rounded-[28px] border border-white/10 bg-white/[0.06] p-6 text-left shadow-xl sm:p-9"
           >
-            <MessageCircle size={19} />
-            HABLAR CON YADIRA
-          </a>
+            <input type="hidden" name="form-name" value="consulta-proyecto" />
+            <p className="hidden">
+              <label>
+                No completar este campo:
+                <input name="bot-field" />
+              </label>
+            </p>
+            <input type="hidden" name="project" value={PROJECT_NAME} />
 
-          <p className="mt-8 text-xs leading-relaxed text-white/45">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-medium text-white/90">
+                Nombre completo
+                <input
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Tu nombre"
+                  className="mt-2 w-full rounded-xl border border-white/15 bg-white px-4 py-3 text-[#252944] outline-none transition focus:border-[#C8A96B] focus:ring-2 focus:ring-[#C8A96B]/30"
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-white/90">
+                Teléfono
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  placeholder="Tu número de contacto"
+                  className="mt-2 w-full rounded-xl border border-white/15 bg-white px-4 py-3 text-[#252944] outline-none transition focus:border-[#C8A96B] focus:ring-2 focus:ring-[#C8A96B]/30"
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-white/90 sm:col-span-2">
+                Correo electrónico
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="tu@correo.com"
+                  className="mt-2 w-full rounded-xl border border-white/15 bg-white px-4 py-3 text-[#252944] outline-none transition focus:border-[#C8A96B] focus:ring-2 focus:ring-[#C8A96B]/30"
+                />
+              </label>
+            </div>
+
+            <label className="mt-6 flex items-start gap-3 text-sm leading-relaxed text-white/75">
+              <input
+                name="consent"
+                type="checkbox"
+                required
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#C8A96B]"
+              />
+              <span>
+                Autorizo el tratamiento de mis datos personales para recibir
+                información y contacto relacionado con este proyecto.
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-semibold tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.01] hover:bg-white"
+            >
+              <MessageCircle size={19} />
+              ENVIAR SOLICITUD Y CONTINUAR
+            </button>
+
+            {formStatus && (
+              <p role="status" className="mt-5 text-center text-sm leading-relaxed text-white/85">
+                {formStatus}
+              </p>
+            )}
+          </form>
+
+          <p className="mt-8 text-center text-xs leading-relaxed text-white/45">
             Las imágenes corresponden a representaciones del proyecto.
             La disponibilidad, las características y las condiciones están
             sujetas a confirmación por parte del desarrollador.

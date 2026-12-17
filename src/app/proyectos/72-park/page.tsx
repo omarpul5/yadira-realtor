@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import {
   ArrowLeft,
   ArrowRight,
@@ -160,6 +161,116 @@ const structuredData = {
 export default function Park72Page() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formStatus, setFormStatus] = useState("");
+  const [formStatusIsError, setFormStatusIsError] = useState(false);
+
+  async function submitProjectInquiry(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting || !acceptedPrivacy) return;
+
+    setSubmitting(true);
+    setFormStatus("");
+    setFormStatusIsError(false);
+
+    const contactName = name.trim();
+    const contactPhone = phone.trim();
+    const contactEmail = email.trim().toLowerCase();
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    const formData = new URLSearchParams();
+    formData.set("form-name", "consulta-proyecto");
+    formData.set("name", contactName);
+    formData.set("phone", contactPhone);
+    formData.set("email", contactEmail);
+    formData.set("consent", "Aceptado");
+    formData.set("project", "72 Park Miami Beach");
+
+    try {
+      // Netlify Forms se procesa en producción. En localhost se prueba
+      // el registro de Supabase y el flujo de WhatsApp.
+      const isLocal =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1";
+
+      if (!isLocal) {
+        const response = await fetch("/__forms.html", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: formData.toString(),
+        });
+
+        if (!response.ok) {
+          throw new Error("No fue posible registrar la solicitud en Netlify Forms.");
+        }
+      }
+
+      let crmSaveFailed = false;
+      try {
+        const { error: crmError } = await supabase.from("leads").insert({
+          full_name: contactName,
+          phone: contactPhone,
+          email: contactEmail,
+          source: "project_inquiry",
+          interest: "investment",
+          message: "Solicitud de información sobre 72 Park Miami Beach.",
+          consent: true,
+        });
+
+        if (crmError) {
+          crmSaveFailed = true;
+          console.error("Error al guardar el contacto en Supabase:", crmError.message);
+        }
+      } catch (crmError) {
+        crmSaveFailed = true;
+        console.error("Error de conexión con Supabase:", crmError);
+      }
+
+      const message = [
+        "Hola Yadira, quiero más información sobre 72 Park Miami Beach.",
+        `Nombre: ${contactName}`,
+        `Teléfono: ${contactPhone}`,
+        `Correo: ${contactEmail}`,
+      ].join("\\n");
+
+      const whatsappUrl =
+        `https://wa.me/13056290218?text=${encodeURIComponent(message)}`;
+
+      if (whatsappWindow && !whatsappWindow.closed) {
+        whatsappWindow.location.href = whatsappUrl;
+      } else {
+        window.location.href = whatsappUrl;
+      }
+
+      setFormStatus(
+        crmSaveFailed
+          ? "Tu solicitud fue enviada. Se abrirá WhatsApp para continuar; el registro interno está pendiente de revisión."
+          : "Tus datos fueron registrados correctamente. Se abrirá WhatsApp para continuar la conversación con Yadira."
+      );
+      setFormStatusIsError(false);
+      setName("");
+      setPhone("");
+      setEmail("");
+      setAcceptedPrivacy(false);
+    } catch (error) {
+      console.error("Error al enviar la consulta del proyecto:", error);
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+      setFormStatus(
+        error instanceof Error
+          ? error.message
+          : "No pudimos registrar tu solicitud. Inténtalo nuevamente."
+      );
+      setFormStatusIsError(true);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -332,9 +443,7 @@ export default function Park72Page() {
             </div>
 
             <a
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
+              href="#formulario-proyecto"
               className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
             >
               SOLICITAR INFORMACIÓN
@@ -671,15 +780,120 @@ export default function Park72Page() {
             proceso para que puedas evaluar esta oportunidad inmobiliaria.
           </p>
 
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-9 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
+          <div
+            id="formulario-proyecto"
+            className="mx-auto mt-12 max-w-2xl scroll-mt-28 rounded-[28px] border border-white/10 bg-white p-7 text-left text-[#252944] shadow-2xl md:p-10"
           >
-            <MessageCircle size={19} />
-            HABLAR CON YADIRA
-          </a>
+            <div className="mb-8 text-center">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#A58C62]">
+                SOLICITA MÁS INFORMACIÓN
+              </p>
+              <h3 className="text-2xl font-light text-[#252944] md:text-3xl">
+                Conoce los detalles de 72 Park
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#65717A]">
+                Déjanos tus datos y continúa la conversación directamente con Yadira.
+              </p>
+            </div>
+
+            <form onSubmit={submitProjectInquiry} className="space-y-5">
+              <input type="hidden" name="form-name" value="consulta-proyecto" />
+              <input type="hidden" name="project" value="72 Park Miami Beach" />
+
+              <div>
+                <label htmlFor="project-name" className="mb-2 block text-sm font-medium text-[#252944]">
+                  Nombre completo
+                </label>
+                <input
+                  id="project-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Escribe tu nombre"
+                  className="w-full rounded-xl border border-[#D9DEE7] bg-white px-4 py-3 text-sm text-[#252944] outline-none transition focus:border-[#C8A96B] focus:ring-2 focus:ring-[#C8A96B]/20"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="project-phone" className="mb-2 block text-sm font-medium text-[#252944]">
+                  Teléfono
+                </label>
+                <input
+                  id="project-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  placeholder="Incluye el código de país"
+                  className="w-full rounded-xl border border-[#D9DEE7] bg-white px-4 py-3 text-sm text-[#252944] outline-none transition focus:border-[#C8A96B] focus:ring-2 focus:ring-[#C8A96B]/20"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="project-email" className="mb-2 block text-sm font-medium text-[#252944]">
+                  Correo electrónico
+                </label>
+                <input
+                  id="project-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="tu@correo.com"
+                  className="w-full rounded-xl border border-[#D9DEE7] bg-white px-4 py-3 text-sm text-[#252944] outline-none transition focus:border-[#C8A96B] focus:ring-2 focus:ring-[#C8A96B]/20"
+                />
+              </div>
+
+              <label className="flex items-start gap-3 text-xs leading-relaxed text-[#65717A]">
+                <input
+                  type="checkbox"
+                  name="consent"
+                  required
+                  checked={acceptedPrivacy}
+                  onChange={(event) => setAcceptedPrivacy(event.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-[#A58C62]"
+                />
+                <span>
+                  Autorizo el tratamiento de mis datos personales conforme a la{" "}
+                  <Link href="/politica-de-privacidad" className="font-semibold text-[#A58C62] underline">
+                    Política de Privacidad
+                  </Link>.
+                </span>
+              </label>
+
+              {formStatus && (
+                <p
+                  role="status"
+                  className={`rounded-xl px-4 py-3 text-sm ${
+                    formStatusIsError
+                      ? "bg-red-50 text-red-700"
+                      : "bg-emerald-50 text-emerald-800"
+                  }`}
+                >
+                  {formStatus}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting || !acceptedPrivacy}
+                className="flex w-full items-center justify-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-semibold tracking-wide text-[#07101F] transition hover:bg-[#E0C58F] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? "ENVIANDO..." : "ENVIAR Y CONTINUAR POR WHATSAPP"}
+                <ArrowRight size={18} />
+              </button>
+              <p className="text-center text-xs text-[#87919B]">
+                Tus datos se utilizarán para atender tu solicitud sobre este proyecto.
+              </p>
+            </form>
+          </div>
 
           <p className="mt-8 text-xs leading-relaxed text-white/45">
             La disponibilidad, los precios, las características y las

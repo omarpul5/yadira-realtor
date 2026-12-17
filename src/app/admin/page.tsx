@@ -7,6 +7,7 @@ import {
   LogOut,
   Building2,
   Home,
+  Users,
   Pencil,
   Plus,
   Trash2,
@@ -104,6 +105,34 @@ type PropertyListing = {
   featured: boolean;
   seo_title: string | null;
   seo_description: string | null;
+};
+
+type Lead = {
+  id: string | number;
+  created_at?: string | null;
+  full_name?: string | null;
+  name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  source?: string | null;
+  interest?: string | null;
+  message?: string | null;
+  consent?: boolean | null;
+};
+
+const LEAD_SOURCE_LABELS: Record<string, string> = {
+  buyer_guide: "Guía para compradores",
+  seller_guide: "Guía para vendedores",
+  property_search_request: "Búsqueda personalizada",
+  seller_valuation_request: "Valoración de propiedad",
+};
+
+const LEAD_INTEREST_LABELS: Record<string, string> = {
+  buy: "Comprar",
+  sell: "Vender",
+  rent: "Alquilar",
+  investment: "Inversión",
+  valuation: "Conocer el valor",
 };
 
 type ListingForm = {
@@ -306,8 +335,11 @@ export default function AdminPanel() {
   const [showPassword, setShowPassword] = useState(false);
   const [adminName, setAdminName] = useState("Yadira Portuondo");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<"developments" | "listings">("listings");
+  const [activeSection, setActiveSection] = useState<"developments" | "listings" | "leads">("listings");
   const [message, setMessage] = useState("");
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [leadsLoading, setLeadsLoading] = useState(false);
+  const [leadSearch, setLeadSearch] = useState("");
 
   // Administración del inventario anterior (tabla properties).
   const [properties, setProperties] = useState<ExistingProperty[]>([]);
@@ -357,6 +389,7 @@ export default function AdminPanel() {
       if (!authorized) {
         setProperties([]);
         setListings([]);
+        setLeads([]);
         setEditingExistingId(null);
         setEditingListingId(null);
         setExistingImages([]);
@@ -400,12 +433,33 @@ export default function AdminPanel() {
     setListings((data ?? []) as PropertyListing[]);
   }, []);
 
+  const loadLeads = useCallback(async () => {
+    setLeadsLoading(true);
+
+    const { data, error } = await supabase
+      .from("leads")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    setLeadsLoading(false);
+
+    if (error) {
+      console.error("Error al cargar clientes potenciales:", error.message);
+      setMessage("No fue posible cargar los clientes potenciales: " + error.message);
+      return;
+    }
+
+    setLeads((data ?? []) as Lead[]);
+  }, []);
+
   useEffect(() => {
     if (isAuth) {
       void loadExistingProperties();
       void loadListings();
+      void loadLeads();
     }
-  }, [isAuth, loadExistingProperties, loadListings]);
+  }, [isAuth, loadExistingProperties, loadListings, loadLeads]);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -450,6 +504,7 @@ export default function AdminPanel() {
     setIsAuth(false);
     setProperties([]);
     setListings([]);
+    setLeads([]);
     resetExistingForm();
     resetListingForm();
     setMessage("");
@@ -805,6 +860,9 @@ export default function AdminPanel() {
           <button type="button" onClick={() => { setActiveSection("developments"); setMessage(""); }} className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${activeSection === "developments" ? "bg-[#252944] text-white shadow-md shadow-[#252944]/15" : "text-[#252944] hover:bg-slate-100"}`}>
             <Building2 size={17} /> Desarrollos existentes ({properties.length})
           </button>
+          <button type="button" onClick={() => { setActiveSection("leads"); setMessage(""); }} className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${activeSection === "leads" ? "bg-[#252944] text-white shadow-md shadow-[#252944]/15" : "text-[#252944] hover:bg-slate-100"}`}>
+            <Users size={17} /> Clientes potenciales ({leads.length})
+          </button>
         </nav>
 
       {message && <p role="status" className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
@@ -847,7 +905,7 @@ export default function AdminPanel() {
             ))}</div>}
           </div>
         </section>
-      ) : (
+      ) : activeSection === "listings" ? (
         <section>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -977,6 +1035,118 @@ export default function AdminPanel() {
               </article>
             ))}</div>}
           </div>
+        </section>
+      ) : (
+        <section>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold">Clientes potenciales</h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Contactos recibidos desde los formularios de la página web.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadLeads()}
+              disabled={leadsLoading}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+            >
+              {leadsLoading ? "Actualizando..." : "Actualizar contactos"}
+            </button>
+          </div>
+
+          <div className="mb-5">
+            <input
+              type="search"
+              value={leadSearch}
+              onChange={(event) => setLeadSearch(event.target.value)}
+              placeholder="Buscar por nombre, correo o teléfono..."
+              className={INPUT_CLASS}
+              aria-label="Buscar clientes potenciales"
+            />
+          </div>
+
+          <div className="mb-4 flex flex-wrap gap-3 text-sm text-slate-600">
+            <span className="rounded-lg bg-slate-100 px-3 py-2">
+              {leads.length} contactos cargados
+            </span>
+            <span className="rounded-lg bg-slate-100 px-3 py-2">
+              Máximo 200 registros recientes
+            </span>
+          </div>
+
+          {leadsLoading ? (
+            <p className="rounded-xl border bg-white p-6 text-sm text-slate-500">
+              Cargando clientes potenciales...
+            </p>
+          ) : leads.length === 0 ? (
+            <div className="rounded-xl border bg-white p-6">
+              <p className="font-semibold text-slate-800">Aún no hay contactos registrados.</p>
+              <p className="mt-1 text-sm text-slate-500">
+                Cuando una persona envíe uno de los formularios conectados al CRM, aparecerá aquí.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {leads
+                .filter((lead) => {
+                  const term = leadSearch.trim().toLowerCase();
+                  if (!term) return true;
+                  return [
+                    lead.full_name,
+                    lead.name,
+                    lead.email,
+                    lead.phone,
+                    lead.source,
+                    lead.interest,
+                    lead.message,
+                  ].some((value) => String(value ?? "").toLowerCase().includes(term));
+                })
+                .map((lead) => (
+                  <article key={lead.id} className="rounded-xl border bg-white p-4 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-base font-bold text-slate-900">
+                          {lead.full_name || lead.name || "Contacto sin nombre"}
+                        </h3>
+                        <p className="mt-1 break-all text-sm text-slate-600">
+                          {lead.email || "Sin correo registrado"}
+                        </p>
+                        <p className="mt-1 text-sm text-slate-600">
+                          {lead.phone || "Sin teléfono registrado"}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                          {LEAD_SOURCE_LABELS[lead.source ?? ""] || lead.source || "Origen no indicado"}
+                        </span>
+                        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                          {LEAD_INTEREST_LABELS[lead.interest ?? ""] || lead.interest || "Interés no indicado"}
+                        </span>
+                      </div>
+                    </div>
+                    {lead.message && (
+                      <p className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-6 text-slate-700">
+                        {lead.message}
+                      </p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-slate-500">
+                      <span>
+                        {lead.created_at
+                          ? new Date(lead.created_at).toLocaleString("es-CO", {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })
+                          : "Fecha no disponible"}
+                      </span>
+                      <span>
+                        Consentimiento: {lead.consent === true ? "Registrado" : lead.consent === false ? "No registrado" : "Sin dato"}
+                      </span>
+                    </div>
+                  </article>
+                ))}
+            </div>
+          )}
         </section>
       )}
         </div>

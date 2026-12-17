@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -19,12 +21,6 @@ import {
   Home,
   Camera as InstagramIcon,
 } from "lucide-react";
-
-const whatsapp =
-  "https://wa.me/13056290218?text=" +
-  encodeURIComponent(
-    "Hola Yadira, estoy interesado en conocer más información sobre Edge House Miami."
-  );
 
 const features = [
   {
@@ -98,6 +94,86 @@ const structuredData = {
 export default function EdgeHouseMiamiPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [formStatus, setFormStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const submitProjectInquiry = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!consent || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setFormStatus("");
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    try {
+      const formData = new URLSearchParams();
+      formData.append("form-name", "consulta-proyecto");
+      formData.append("bot-field", "");
+      formData.append("name", name);
+      formData.append("phone", phone);
+      formData.append("email", email);
+      formData.append("consent", "Aceptado");
+      formData.append("project", "Edge House Miami");
+
+      if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        const netlifyResponse = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formData.toString(),
+        });
+        if (!netlifyResponse.ok) {
+          throw new Error("No fue posible enviar el formulario. Inténtalo nuevamente.");
+        }
+      }
+
+      const { error } = await supabase.from("leads").insert({
+        full_name: name,
+        email,
+        phone,
+        source: "project_inquiry",
+        interest: "investment",
+        message: "Solicitud de información sobre Edge House Miami.",
+        consent: true,
+      });
+
+      const message = [
+        "Hola Yadira, quiero recibir información sobre Edge House Miami.",
+        "",
+        `Nombre: ${name}`,
+        `Teléfono: ${phone}`,
+        `Correo: ${email}`,
+      ].join("\n");
+
+      if (whatsappWindow) {
+        whatsappWindow.location.href = `https://wa.me/13056290218?text=${encodeURIComponent(message)}`;
+      } else {
+        window.location.href = `https://wa.me/13056290218?text=${encodeURIComponent(message)}`;
+      }
+
+      setFormStatus(
+        error
+          ? "Tu solicitud fue enviada. Te estamos comunicando con Yadira por WhatsApp; el registro interno está pendiente."
+          : "¡Gracias! Tu solicitud fue registrada. Se abrirá WhatsApp para continuar con Yadira."
+      );
+      setName("");
+      setPhone("");
+      setEmail("");
+      setConsent(false);
+    } catch (error) {
+      if (whatsappWindow) whatsappWindow.close();
+      setFormStatus(
+        error instanceof Error
+          ? error.message
+          : "Ocurrió un error al enviar tu solicitud. Inténtalo nuevamente."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -262,9 +338,7 @@ export default function EdgeHouseMiamiPage() {
             </div>
 
             <a
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
+              href="#solicitar-informacion"
               className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
             >
               SOLICITAR INFORMACIÓN
@@ -520,39 +594,68 @@ export default function EdgeHouseMiamiPage() {
         </div>
       </section>
 
-      {/* CONTACTO */}
-      <section className="bg-[#0D1526] px-6 py-24 text-center text-white">
-        <div className="mx-auto max-w-3xl">
-          <p className={sectionLabel}>
-            HAGAMOS REALIDAD TU PRÓXIMA INVERSIÓN
-          </p>
+      {/* CONTACTO Y FORMULARIO */}
+      <section id="solicitar-informacion" className="bg-[#0D1526] px-6 py-24 text-white">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className={sectionLabel}>HAGAMOS REALIDAD TU PRÓXIMA INVERSIÓN</p>
+            <h2 className="mb-7 text-4xl font-light leading-tight tracking-tight text-white md:text-5xl">
+              Conoce Edge House Miami.
+            </h2>
+            <p className="mb-8 text-base leading-relaxed text-white/75 md:text-lg">
+              Déjanos tus datos y Yadira se pondrá en contacto contigo para
+              compartir información sobre las residencias, disponibilidad y
+              condiciones vigentes de este proyecto en Edgewater.
+            </p>
+            <p className="text-sm leading-relaxed text-white/55">
+              Atención personalizada para acompañarte en cada etapa de tu decisión.
+            </p>
+          </div>
 
-          <h2 className="mb-7 text-4xl font-light leading-tight tracking-tight text-white md:text-5xl">
-            Conoce Edge House Miami.
-          </h2>
+          <form onSubmit={submitProjectInquiry} className="rounded-[28px] bg-white p-7 text-[#252944] shadow-2xl md:p-9">
+            <h3 className="mb-2 text-2xl font-semibold">Solicita información</h3>
+            <p className="mb-7 text-sm leading-relaxed text-[#65717A]">
+              Completa tus datos para recibir asesoría sobre Edge House Miami.
+            </p>
 
-          <p className="mb-10 text-base leading-relaxed text-white/75 md:text-lg">
-            Solicita información sobre tipologías, disponibilidad, precios
-            y condiciones vigentes. Yadira te acompañará para conocer
-            los detalles de este proyecto residencial en Edgewater.
-          </p>
-
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-9 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
-          >
-            <MessageCircle size={19} />
-            HABLAR CON YADIRA
-          </a>
-
-          <p className="mt-8 text-xs leading-relaxed text-white/45">
-            Las imágenes corresponden a representaciones del proyecto.
-            La disponibilidad, los precios y las condiciones están sujetos
-            a confirmación por parte del desarrollador.
-          </p>
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="edge-name" className="mb-2 block text-sm font-medium">Nombre completo</label>
+                <input id="edge-name" name="name" type="text" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-xl border border-[#D9DEE5] px-4 py-3 outline-none transition focus:border-[#C8A96B]" placeholder="Tu nombre" />
+              </div>
+              <div>
+                <label htmlFor="edge-phone" className="mb-2 block text-sm font-medium">Teléfono</label>
+                <input id="edge-phone" name="phone" type="tel" autoComplete="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} className="w-full rounded-xl border border-[#D9DEE5] px-4 py-3 outline-none transition focus:border-[#C8A96B]" placeholder="Tu número de contacto" />
+              </div>
+              <div>
+                <label htmlFor="edge-email" className="mb-2 block text-sm font-medium">Correo electrónico</label>
+                <input id="edge-email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-xl border border-[#D9DEE5] px-4 py-3 outline-none transition focus:border-[#C8A96B]" placeholder="tunombre@correo.com" />
+              </div>
+              <label className="flex items-start gap-3 text-sm leading-relaxed text-[#65717A]">
+                <input type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#C8A96B]" />
+                <span>
+                  Autorizo el uso de mis datos para recibir información y ser contactado sobre este proyecto.
+                  Consulta nuestra{" "}
+                  <Link
+                    href="/politica-de-privacidad"
+                    target="_blank"
+                    className="font-semibold text-[#A58C62] underline underline-offset-2 hover:text-[#806B49]"
+                  >
+                    política de privacidad
+                  </Link>.
+                </span>
+              </label>
+              <button type="submit" disabled={isSubmitting} className="flex w-full items-center justify-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-semibold tracking-wide text-[#07101F] transition-all hover:bg-[#B99A5D] disabled:cursor-not-allowed disabled:opacity-60">
+                {isSubmitting ? "ENVIANDO..." : "SOLICITAR INFORMACIÓN"}
+                <ArrowRight size={18} />
+              </button>
+              {formStatus && <p role="status" aria-live="polite" className="text-sm leading-relaxed text-[#46535D]">{formStatus}</p>}
+            </div>
+          </form>
         </div>
+        <p className="mx-auto mt-12 max-w-4xl text-center text-xs leading-relaxed text-white/45">
+          Las imágenes corresponden a representaciones del proyecto. La disponibilidad, los precios y las condiciones están sujetos a confirmación por parte del desarrollador.
+        </p>
       </section>
 
       {/* FOOTER */}

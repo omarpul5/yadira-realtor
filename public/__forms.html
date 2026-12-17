@@ -7,29 +7,124 @@
 </head>
 <body>
 
-  <form name="guia-vendedores" method="POST" data-netlify="true" hidden>
+  <!-- GUÍA DE VENDEDORES -->
+  <form
+    name="guia-vendedores"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    hidden
+  >
     <input type="hidden" name="form-name" value="guia-vendedores">
+    <input type="text" name="bot-field">
     <input type="text" name="name">
     <input type="tel" name="phone">
     <input type="email" name="email">
     <input type="text" name="consent">
   </form>
 
-  <form name="guia-compradores" method="POST" data-netlify="true" hidden>
+  <!-- GUÍA DE COMPRADORES -->
+  <form
+    name="guia-compradores"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    hidden
+  >
     <input type="hidden" name="form-name" value="guia-compradores">
+    <input type="text" name="bot-field">
     <input type="text" name="name">
     <input type="tel" name="phone">
     <input type="email" name="email">
     <input type="text" name="consent">
   </form>
 
-  <form name="contacto-propiedad" method="POST" data-netlify="true" hidden>
+  <!-- CONTACTO DE PROPIEDAD -->
+  <form
+    name="contacto-propiedad"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    hidden
+  >
     <input type="hidden" name="form-name" value="contacto-propiedad">
+    <input type="text" name="bot-field">
     <input type="text" name="name">
     <input type="tel" name="phone">
     <input type="email" name="email">
     <input type="text" name="consent">
     <input type="text" name="property">
+  </form>
+
+  <!-- BÚSQUEDA PERSONALIZADA -->
+  <form
+    name="busqueda-personalizada"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    hidden
+  >
+    <input type="hidden" name="form-name" value="busqueda-personalizada">
+    <input type="text" name="bot-field">
+    <input type="text" name="operation">
+    <input type="text" name="location">
+    <input type="text" name="propertyType">
+    <input type="text" name="budgetMin">
+    <input type="text" name="budgetMax">
+    <input type="text" name="bedrooms">
+    <input type="text" name="bathrooms">
+    <input type="text" name="minSqft">
+    <input type="text" name="estimatedDate">
+    <input type="text" name="preferences">
+    <input type="text" name="name">
+    <input type="email" name="email">
+    <input type="tel" name="phone">
+    <input type="text" name="consent">
+    <input type="text" name="whatsappOptIn">
+  </form>
+
+  <!-- VALORACIÓN DE PROPIEDAD -->
+  <form
+    name="valoracion-propiedad"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    hidden
+  >
+    <input type="hidden" name="form-name" value="valoracion-propiedad">
+    <input type="text" name="bot-field">
+    <input type="text" name="operation">
+    <input type="text" name="address">
+    <input type="text" name="city">
+    <input type="text" name="postalCode">
+    <input type="text" name="propertyType">
+    <input type="text" name="bedrooms">
+    <input type="text" name="bathrooms">
+    <input type="text" name="sqft">
+    <input type="text" name="timeframe">
+    <input type="text" name="notes">
+    <input type="text" name="name">
+    <input type="email" name="email">
+    <input type="tel" name="phone">
+    <input type="text" name="consent">
+    <input type="text" name="whatsappOptIn">
+  </form>
+
+  <!-- CONSULTA DE PROYECTOS -->
+  <form
+    name="consulta-proyecto"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    hidden
+  >
+    <input type="hidden" name="form-name" value="consulta-proyecto">
+    <input type="text" name="bot-field">
+    <input type="text" name="name">
+    <input type="tel" name="phone">
+    <input type="email" name="email">
+    <input type="text" name="consent">
+    <input type="text" name="project">
   </form>
 
 </body>

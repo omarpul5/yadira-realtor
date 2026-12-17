@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -23,11 +25,8 @@ import {
   BedDouble,
 } from "lucide-react";
 
-const whatsapp =
-  "https://wa.me/13056290218?text=" +
-  encodeURIComponent(
-    "Hola Yadira, estoy interesado en conocer más información sobre Natiivo Fort Lauderdale."
-  );
+const PROJECT_NAME = "Natiivo Fort Lauderdale";
+const YADIRA_WHATSAPP = "13056290218";
 
 const features = [
   {
@@ -100,6 +99,103 @@ const bodyText =
 export default function NatiivoFortLauderdalePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactStatus, setContactStatus] = useState("");
+
+  async function submitProjectInquiry(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!acceptedPrivacy || contactSubmitting) return;
+
+    setContactSubmitting(true);
+    setContactStatus("");
+
+    // Abrimos una pestaña durante el clic del usuario para evitar bloqueos del navegador.
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    const formData = new URLSearchParams();
+    formData.set("form-name", "consulta-proyecto");
+    formData.set("bot-field", "");
+    formData.set("name", contactName.trim());
+    formData.set("phone", contactPhone.trim());
+    formData.set("email", contactEmail.trim());
+    formData.set("consent", "Aceptado");
+    formData.set("project", PROJECT_NAME);
+
+    try {
+      // Netlify procesa el formulario en producción; localhost se prueba con Supabase.
+      if (
+        window.location.hostname !== "localhost" &&
+        window.location.hostname !== "127.0.0.1"
+      ) {
+        const response = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formData.toString(),
+        });
+        if (!response.ok) {
+          throw new Error("No fue posible registrar la solicitud en Netlify.");
+        }
+      }
+
+      let crmSaveFailed = false;
+      const { error: crmError } = await supabase.from("leads").insert({
+        full_name: contactName.trim(),
+        email: contactEmail.trim().toLowerCase(),
+        phone: contactPhone.trim(),
+        source: "project_inquiry",
+        interest: "investment",
+        message: `Solicitud de información sobre el proyecto ${PROJECT_NAME}.`,
+        consent: true,
+      });
+
+      if (crmError) {
+        crmSaveFailed = true;
+        console.error(
+          "Netlify recibió la solicitud, pero no se pudo guardar en Supabase:",
+          crmError.message
+        );
+      }
+
+      const message = [
+        `Hola Yadira, estoy interesado(a) en recibir información sobre ${PROJECT_NAME}.`,
+        `Nombre: ${contactName.trim()}`,
+        `Teléfono: ${contactPhone.trim()}`,
+        `Correo: ${contactEmail.trim()}`,
+      ].join("\\n");
+
+      const whatsappUrl = `https://wa.me/${YADIRA_WHATSAPP}?text=${encodeURIComponent(message)}`;
+
+      if (whatsappWindow) {
+        whatsappWindow.location.href = whatsappUrl;
+      } else {
+        window.location.href = whatsappUrl;
+      }
+
+      setContactStatus(
+        crmSaveFailed
+          ? "Tu solicitud fue enviada. Se abrirá WhatsApp para continuar la conversación; el registro interno está pendiente de revisión."
+          : "¡Solicitud enviada y registrada correctamente! Se abrirá WhatsApp para continuar la conversación."
+      );
+      setContactName("");
+      setContactPhone("");
+      setContactEmail("");
+      setAcceptedPrivacy(false);
+    } catch (error) {
+      console.error("Error al enviar la consulta del proyecto:", error);
+      if (whatsappWindow) whatsappWindow.close();
+      setContactStatus(
+        error instanceof Error
+          ? error.message
+          : "No pudimos registrar tu solicitud. Inténtalo nuevamente."
+      );
+    } finally {
+      setContactSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -274,9 +370,7 @@ export default function NatiivoFortLauderdalePage() {
             </div>
 
             <a
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
+              href="#solicitar-informacion"
               className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-8 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
             >
               SOLICITAR INFORMACIÓN
@@ -637,7 +731,6 @@ export default function NatiivoFortLauderdalePage() {
       {/* CONTACTO */}
       <section className="bg-[#0D1526] px-6 py-24 text-center text-white">
         <div className="mx-auto max-w-3xl">
-
           <p className={sectionLabel}>
             ASESORÍA INMOBILIARIA
           </p>
@@ -647,21 +740,137 @@ export default function NatiivoFortLauderdalePage() {
           </h2>
 
           <p className="mb-10 text-base leading-relaxed text-white/75 md:text-lg">
-            Comunícate con Yadira para conocer la información disponible
-            sobre el desarrollo, su ubicación y las novedades relacionadas
-            con el proyecto.
+            Déjanos tus datos y Yadira se comunicará contigo para brindarte
+            información disponible sobre el desarrollo, su ubicación y las
+            novedades relacionadas con el proyecto.
           </p>
 
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full bg-[#C8A96B] px-9 py-4 text-sm font-medium tracking-wide text-[#07101F] transition-all duration-300 hover:scale-[1.03] hover:bg-white"
+          <div
+            id="solicitar-informacion"
+            className="scroll-mt-28 mx-auto mt-10 max-w-2xl rounded-2xl bg-white p-6 text-left text-[#252944] shadow-2xl sm:p-8"
           >
-            <MessageCircle size={19} />
-            HABLAR CON YADIRA
-          </a>
+            <h3 className="text-2xl font-semibold">
+              Solicita información sobre este proyecto
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#65717A]">
+              Déjanos tus datos y Yadira se comunicará contigo para brindarte
+              información sobre {PROJECT_NAME}.
+            </p>
 
+            <form
+              name="consulta-proyecto"
+              onSubmit={submitProjectInquiry}
+              className="mt-6 space-y-4"
+            >
+              <input type="hidden" name="form-name" value="consulta-proyecto" />
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+              >
+                <label htmlFor="natiivo-project-bot-field">No completar</label>
+                <input
+                  id="natiivo-project-bot-field"
+                  name="bot-field"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="natiivo-contact-name"
+                  className="mb-1.5 block text-sm font-medium"
+                >
+                  Nombre completo
+                </label>
+                <input
+                  id="natiivo-contact-name"
+                  name="name"
+                  required
+                  autoComplete="name"
+                  value={contactName}
+                  onChange={(event) => setContactName(event.target.value)}
+                  placeholder="Tu nombre"
+                  className="w-full rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-[#3E4573] focus:ring-2 focus:ring-[#3E4573]/10"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="natiivo-contact-phone"
+                  className="mb-1.5 block text-sm font-medium"
+                >
+                  Teléfono
+                </label>
+                <input
+                  id="natiivo-contact-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  value={contactPhone}
+                  onChange={(event) => setContactPhone(event.target.value)}
+                  placeholder="Tu número de teléfono"
+                  className="w-full rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-[#3E4573] focus:ring-2 focus:ring-[#3E4573]/10"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="natiivo-contact-email"
+                  className="mb-1.5 block text-sm font-medium"
+                >
+                  Correo electrónico
+                </label>
+                <input
+                  id="natiivo-contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={contactEmail}
+                  onChange={(event) => setContactEmail(event.target.value)}
+                  placeholder="tu@correo.com"
+                  className="w-full rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-[#3E4573] focus:ring-2 focus:ring-[#3E4573]/10"
+                />
+              </div>
+
+              <label className="flex items-start gap-3 text-xs leading-5 text-[#65717A]">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedPrivacy}
+                  onChange={(event) => setAcceptedPrivacy(event.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-[#252944]"
+                />
+                <span>
+                  Autorizo a Yadira Portuondo a utilizar mis datos para gestionar
+                  esta solicitud y comunicarse conmigo por teléfono, WhatsApp o
+                  correo electrónico.
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={contactSubmitting}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#C8A96B] px-5 py-3 text-sm font-semibold uppercase tracking-wide text-[#07101F] transition hover:bg-[#b99a5d] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <MessageCircle size={18} />
+                {contactSubmitting ? "Enviando solicitud..." : "Enviar solicitud"}
+              </button>
+
+              {contactStatus && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="text-sm leading-5 text-[#46535D]"
+                >
+                  {contactStatus}
+                </p>
+              )}
+            </form>
+          </div>
         </div>
       </section>
 
